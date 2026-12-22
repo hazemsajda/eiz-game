@@ -21,7 +21,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: radial-gradient(circle at top left, #1b1145, #0d0e1a 55%, #091c2b);
+            background: radial-gradient(circle at top left, #241459, #0b0c18 55%, #071e30);
             color: #fff;
             padding: 6px;
         }
@@ -38,21 +38,31 @@
         .rgb-frame {
             position: relative;
             width: 100%;
-            max-width: 410px;
-            max-height: calc(100dvh - 12px);
+            max-width: 440px;
+            height: calc(100dvh - 12px);
+            max-height: 920px;
             padding: 2.5px;
             border-radius: 22px;
-            background: linear-gradient(135deg, #00e5ff, #ff2a85, #6c5ce7);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+            background: linear-gradient(135deg, #00e5ff, #ff2a85, #6c5ce7, #00b894);
+            background-size: 300% 300%;
+            animation: neonBorder 8s ease infinite;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
             display: flex;
             flex-direction: column;
             z-index: 1;
+            transition: max-width 0.3s ease;
+        }
+
+        @keyframes neonBorder {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
         }
 
         .container {
             width: 100%;
             height: 100%;
-            background: rgba(18, 19, 36, 0.96);
+            background: rgba(15, 16, 32, 0.96);
             border-radius: 20px;
             padding: 10px 10px 6px;
             text-align: center;
@@ -62,10 +72,10 @@
         }
 
         h1 {
-            font-size: 1.32rem;
+            font-size: 1.45rem;
             font-weight: 900;
             margin-bottom: 4px;
-            line-height: 1.2;
+            line-height: 1.15;
             background: linear-gradient(90deg, #00e5ff, #ffffff, #ff4da6);
             -webkit-background-clip: text;
             background-clip: text;
@@ -78,13 +88,19 @@
         /* ====== شاشة الإعداد ====== */
         #setupScreen {
             overflow-y: auto;
-            padding-bottom: 4px;
+            padding: 4px 2px;
             flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            max-width: 440px;
+            width: 100%;
+            margin: 0 auto;
         }
 
         .section-label {
             text-align: right;
-            font-size: 0.78rem;
+            font-size: 0.8rem;
             color: #b8c1ec;
             margin: 6px 4px 4px;
             font-weight: 700;
@@ -92,30 +108,32 @@
 
         .mode-switch {
             display: flex;
-            background: rgba(0, 0, 0, 0.35);
-            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
             padding: 3px;
             margin-bottom: 8px;
-            gap: 3px;
-            border: 1px solid rgba(255, 255, 255, 0.06);
+            gap: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.07);
         }
 
         .mode-btn {
             flex: 1;
-            padding: 7px 4px;
+            padding: 8px 4px;
             border: none;
-            border-radius: 8px;
+            border-radius: 9px;
             background: transparent;
             color: #b8c1ec;
             font-family: inherit;
-            font-size: 0.78rem;
+            font-size: 0.82rem;
             font-weight: 700;
             cursor: pointer;
+            transition: all 0.2s;
         }
 
         .mode-btn.active {
             background: linear-gradient(135deg, #6c5ce7, #a29bfe);
             color: #fff;
+            box-shadow: 0 3px 10px rgba(108, 92, 231, 0.35);
         }
 
         .mode-btn.active-starter {
@@ -124,83 +142,83 @@
         }
 
         .player-setup-card {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 12px;
-            padding: 8px;
+            background: rgba(255, 255, 255, 0.045);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 13px;
+            padding: 9px;
             margin-bottom: 8px;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 9px;
         }
 
         .avatar-preview {
-            width: 38px;
-            height: 38px;
+            width: 42px;
+            height: 42px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.1rem;
-            background: rgba(0, 0, 0, 0.3);
+            font-size: 1.25rem;
+            background: rgba(0, 0, 0, 0.35);
             border: 2px solid #00e5ff;
         }
         .avatar-preview.o-border { border-color: #ff4da6; }
 
         .name-input-wrap { flex: 1; text-align: right; }
-        .name-input-wrap label { display: block; font-size: 0.72rem; color: #b8c1ec; }
+        .name-input-wrap label { display: block; font-size: 0.74rem; color: #b8c1ec; }
         .name-input-wrap input {
             width: 100%;
-            padding: 5px 8px;
-            border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            background: rgba(0, 0, 0, 0.3);
+            padding: 6px 9px;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(0, 0, 0, 0.35);
             color: #fff;
             font-family: inherit;
-            font-size: 0.85rem;
+            font-size: 0.88rem;
             outline: none;
         }
 
         .online-box {
             background: rgba(0, 229, 255, 0.06);
-            border: 1px solid rgba(0, 229, 255, 0.2);
-            border-radius: 12px;
-            padding: 8px;
+            border: 1px solid rgba(0, 229, 255, 0.22);
+            border-radius: 13px;
+            padding: 9px;
             margin-bottom: 8px;
         }
 
         .room-code-display {
-            font-size: 1.5rem;
+            font-size: 1.65rem;
             font-weight: 900;
-            letter-spacing: 4px;
+            letter-spacing: 5px;
             color: #ffd166;
-            background: rgba(0, 0, 0, 0.4);
-            border: 1px dashed rgba(255, 209, 102, 0.5);
-            border-radius: 9px;
-            padding: 4px;
-            margin: 5px 0;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px dashed rgba(255, 209, 102, 0.55);
+            border-radius: 10px;
+            padding: 5px;
+            margin: 6px 0;
             direction: ltr;
         }
 
         .online-input {
             width: 100%;
-            padding: 6px;
-            border-radius: 9px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            background: rgba(0, 0, 0, 0.4);
+            padding: 7px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(0, 0, 0, 0.45);
             color: #ffd166;
             font-family: inherit;
-            font-size: 1.15rem;
+            font-size: 1.25rem;
             font-weight: 900;
-            letter-spacing: 3px;
+            letter-spacing: 4px;
             text-align: center;
             text-transform: uppercase;
             outline: none;
-            margin: 5px 0;
+            margin: 6px 0;
             direction: ltr;
         }
 
-        .online-status { font-size: 0.78rem; color: #a8b2d1; margin-top: 4px; min-height: 16px; }
+        .online-status { font-size: 0.8rem; color: #a8b2d1; margin-top: 5px; min-height: 18px; }
 
         /* ====== شاشة اللعبة ====== */
         #gameScreen {
@@ -208,25 +226,41 @@
             flex-direction: column;
             flex: 1;
             min-height: 0;
-            gap: 4px;
+            gap: 5px;
+        }
+
+        .game-layout {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 0;
+            gap: 6px;
+        }
+
+        .game-main-col {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            flex-shrink: 0;
         }
 
         .top-meta-row {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 5px;
+            gap: 6px;
             flex-wrap: wrap;
             flex-shrink: 0;
         }
 
         .online-badge {
-            font-size: 0.66rem;
-            padding: 2px 7px;
+            font-size: 0.68rem;
+            padding: 2px 9px;
             border-radius: 12px;
-            background: rgba(46, 213, 115, 0.15);
+            background: rgba(46, 213, 115, 0.16);
             color: #2ed573;
-            border: 1px solid rgba(46, 213, 115, 0.3);
+            border: 1px solid rgba(46, 213, 115, 0.35);
+            font-weight: 700;
         }
 
         .mini-toggle {
@@ -234,62 +268,72 @@
             border: 1px solid rgba(255, 255, 255, 0.15);
             color: #fff;
             border-radius: 12px;
-            padding: 2px 7px;
-            font-size: 0.66rem;
+            padding: 2px 9px;
+            font-size: 0.68rem;
             font-family: inherit;
             cursor: pointer;
+            transition: all 0.2s;
         }
         .mini-toggle.off {
             opacity: 0.55;
             border-color: rgba(255, 77, 79, 0.35);
         }
 
-        /* شريط المعلومات الإسلامية والعامة */
+        /* شريط المعلومات المنوّع */
         .info-ticker {
-            background: rgba(255, 209, 102, 0.08);
-            border: 1px solid rgba(255, 209, 102, 0.22);
-            border-radius: 9px;
-            padding: 4px 8px;
-            font-size: 0.7rem;
-            line-height: 1.35;
-            color: #ffeaa7;
+            background: linear-gradient(90deg, rgba(255, 209, 102, 0.09), rgba(0, 229, 255, 0.07));
+            border: 1px solid rgba(255, 209, 102, 0.28);
+            border-radius: 11px;
+            padding: 5px 10px;
+            font-size: 0.72rem;
+            line-height: 1.4;
+            color: #f8f9fa;
             cursor: pointer;
             flex-shrink: 0;
-            transition: opacity 0.25s;
+            transition: all 0.25s;
         }
-        .info-ticker b {
-            color: #00e5ff;
-            font-weight: 700;
+        .info-ticker:hover {
+            border-color: rgba(0, 229, 255, 0.5);
+        }
+        .info-ticker .info-tag {
+            display: inline-block;
+            padding: 0px 6px;
+            border-radius: 6px;
+            font-size: 0.66rem;
+            font-weight: 900;
+            margin-left: 5px;
+            color: #0b0c18;
+            background: #ffd166;
         }
 
         .scoreboard {
             display: grid;
-            grid-template-columns: 1fr 0.62fr 1fr;
-            gap: 5px;
+            grid-template-columns: 1fr 0.6fr 1fr;
+            gap: 6px;
             flex-shrink: 0;
         }
 
         .score-box {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            border-radius: 10px;
-            padding: 3px 3px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 11px;
+            padding: 4px 4px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
         }
 
-        .score-box .label { font-size: 0.63rem; color: #d6dbeb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-        .score-box .val { font-size: 0.98rem; font-weight: 900; line-height: 1.1; }
+        .score-box .label { font-size: 0.66rem; color: #d6dbeb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+        .score-box .val { font-size: 1.1rem; font-weight: 900; line-height: 1.1; }
         .score-x .val { color: #00e5ff; }
         .score-draw .val { color: #ffd166; }
         .score-o .val { color: #ff4da6; }
 
         #status {
-            font-size: 0.82rem;
+            font-size: 0.9rem;
             font-weight: 700;
-            min-height: 19px;
+            min-height: 21px;
             color: #f8f9fa;
             flex-shrink: 0;
             transition: color 0.2s;
@@ -303,8 +347,7 @@
         /* شريط العدّاد البصري لـ 5 ثوانٍ */
         .turn-progress-track {
             width: 100%;
-            max-width: 230px;
-            height: 4px;
+            height: 5px;
             background: rgba(255, 255, 255, 0.1);
             border-radius: 10px;
             margin: 0 auto 2px;
@@ -324,74 +367,94 @@
             to { transform: scale(1.04); }
         }
 
+        /* ====== جدول X O مكبّر بعرض الشاشة ====== */
         .board-wrap {
             display: flex;
             justify-content: center;
             align-items: center;
+            width: 100%;
+            padding: 2px 0;
             flex-shrink: 0;
         }
 
         .board {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 5px;
+            gap: 8px;
             width: 100%;
-            max-width: 215px;
+            max-width: 340px;
         }
 
         .cell {
             aspect-ratio: 1 / 1;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 11px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+            border: 1.5px solid rgba(255, 255, 255, 0.13);
+            border-radius: 15px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.85rem;
+            font-size: clamp(2.6rem, 11vw, 3.6rem);
             font-weight: 900;
             cursor: pointer;
             user-select: none;
-            transition: transform 0.12s, background 0.2s;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 10px rgba(0, 0, 0, 0.25);
+            transition: transform 0.12s, background 0.2s, border-color 0.2s;
+        }
+        .cell:hover {
+            border-color: rgba(0, 229, 255, 0.4);
+            background: rgba(255, 255, 255, 0.1);
         }
         .cell:active { transform: scale(0.93); }
 
-        .cell.x { color: #00e5ff; text-shadow: 0 0 8px rgba(0, 229, 255, 0.6); }
-        .cell.o { color: #ff4da6; text-shadow: 0 0 8px rgba(255, 77, 166, 0.6); }
-        .cell.win { background: rgba(46, 213, 115, 0.22); border-color: #2ed573; }
+        .cell.x {
+            color: #00e5ff;
+            text-shadow: 0 0 14px rgba(0, 229, 255, 0.75);
+        }
+        .cell.o {
+            color: #ff4da6;
+            text-shadow: 0 0 14px rgba(255, 77, 166, 0.75);
+        }
+        .cell.win {
+            background: rgba(46, 213, 115, 0.25);
+            border-color: #2ed573;
+            box-shadow: 0 0 18px rgba(46, 213, 115, 0.4);
+        }
 
         .actions {
             display: flex;
-            gap: 5px;
+            gap: 6px;
             flex-shrink: 0;
         }
 
         .btn {
             flex: 1;
-            padding: 5px 5px;
+            padding: 7px 6px;
             border: none;
-            border-radius: 9px;
+            border-radius: 10px;
             font-family: inherit;
-            font-size: 0.76rem;
+            font-size: 0.79rem;
             font-weight: 700;
             cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
         }
+        .btn:active { transform: scale(0.96); }
 
         .btn-primary { background: linear-gradient(135deg, #00b894, #00cec9); color: #081c1a; }
         .btn-telegram { background: linear-gradient(135deg, #229ED9, #1d8ec4); color: #fff; }
-        .btn-secondary { background: rgba(255, 255, 255, 0.08); color: #dfe6e9; border: 1px solid rgba(255, 255, 255, 0.1); }
+        .btn-secondary { background: rgba(255, 255, 255, 0.09); color: #dfe6e9; border: 1px solid rgba(255, 255, 255, 0.14); }
         .btn-danger { background: linear-gradient(135deg, #ff4da6, #e84393); color: #fff; }
         .btn-chat { background: linear-gradient(135deg, #6c5ce7, #a29bfe); color: #fff; position: relative; }
 
         .unread-badge {
             position: absolute;
-            top: -4px;
-            left: -4px;
+            top: -5px;
+            left: -5px;
             background: #ff2a85;
             color: #fff;
-            font-size: 0.6rem;
+            font-size: 0.62rem;
             font-weight: 900;
-            width: 16px;
-            height: 16px;
+            width: 18px;
+            height: 18px;
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -401,10 +464,10 @@
 
         /* ====== صندوق الدردشة المدمج ====== */
         .chat-box {
-            background: rgba(0, 0, 0, 0.35);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            padding: 5px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            border-radius: 13px;
+            padding: 6px;
             text-align: right;
             display: flex;
             flex-direction: column;
@@ -415,29 +478,29 @@
 
         .chat-messages {
             flex: 1;
-            min-height: 45px;
+            min-height: 48px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
             gap: 4px;
-            padding: 2px;
+            padding: 2px 3px;
         }
 
         .chat-msg {
-            padding: 3px 8px;
-            border-radius: 8px;
-            font-size: 0.73rem;
+            padding: 4px 9px;
+            border-radius: 9px;
+            font-size: 0.75rem;
             max-width: 85%;
             word-wrap: break-word;
-            line-height: 1.3;
+            line-height: 1.35;
         }
 
         .chat-msg.me { align-self: flex-start; background: linear-gradient(135deg, #6c5ce7, #574b90); color: #fff; }
-        .chat-msg.them { align-self: flex-end; background: rgba(255, 255, 255, 0.12); color: #f1f2f6; }
+        .chat-msg.them { align-self: flex-end; background: rgba(255, 255, 255, 0.14); color: #f1f2f6; }
         .chat-msg.gift-msg {
             align-self: center;
-            background: rgba(255, 209, 102, 0.15);
-            border: 1px solid rgba(255, 209, 102, 0.4);
+            background: rgba(255, 209, 102, 0.16);
+            border: 1px solid rgba(255, 209, 102, 0.45);
             color: #ffd166;
             font-weight: 700;
             max-width: 96%;
@@ -455,18 +518,18 @@
 
         .emoji-btn, .gift-btn {
             background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             border-radius: 8px;
-            padding: 2px 6px;
-            font-size: 0.88rem;
+            padding: 2px 7px;
+            font-size: 0.9rem;
             cursor: pointer;
             flex-shrink: 0;
         }
 
         .gift-btn {
-            background: rgba(255, 209, 102, 0.12);
+            background: rgba(255, 209, 102, 0.13);
             border-color: rgba(255, 209, 102, 0.35);
-            font-size: 0.7rem;
+            font-size: 0.72rem;
             color: #ffd166;
             font-family: inherit;
             font-weight: 700;
@@ -474,40 +537,40 @@
 
         .chat-input-row {
             display: flex;
-            gap: 4px;
+            gap: 5px;
             flex-shrink: 0;
         }
 
         .chat-input-row input {
             flex: 1;
-            padding: 4px 8px;
-            border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            background: rgba(0, 0, 0, 0.4);
+            padding: 5px 9px;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(0, 0, 0, 0.45);
             color: #fff;
             font-family: inherit;
-            font-size: 0.76rem;
+            font-size: 0.78rem;
             outline: none;
         }
 
         .chat-input-row button {
-            padding: 4px 11px;
+            padding: 5px 13px;
             border: none;
-            border-radius: 8px;
+            border-radius: 9px;
             background: linear-gradient(135deg, #00e5ff, #00b894);
             color: #081c1a;
             font-family: inherit;
             font-weight: 900;
-            font-size: 0.76rem;
+            font-size: 0.78rem;
             cursor: pointer;
         }
 
         /* حقوق النشر أسفل الشاشة */
         .app-footer {
             margin-top: 4px;
-            padding-top: 3px;
+            padding-top: 4px;
             border-top: 1px solid rgba(255, 255, 255, 0.08);
-            font-size: 0.66rem;
+            font-size: 0.68rem;
             color: rgba(184, 193, 236, 0.85);
             letter-spacing: 0.3px;
             flex-shrink: 0;
@@ -530,15 +593,15 @@
             animation: giftPop 2.2s ease forwards;
         }
 
-        .gift-toast .gift-icon { font-size: 4.5rem; filter: drop-shadow(0 0 22px rgba(255, 209, 102, 0.85)); }
+        .gift-toast .gift-icon { font-size: 4.8rem; filter: drop-shadow(0 0 24px rgba(255, 209, 102, 0.9)); }
         .gift-toast .gift-label {
             margin-top: 6px;
-            background: rgba(18, 19, 36, 0.94);
+            background: rgba(18, 19, 36, 0.95);
             border: 1px solid #ffd166;
             color: #ffd166;
-            padding: 5px 14px;
+            padding: 6px 16px;
             border-radius: 18px;
-            font-size: 0.85rem;
+            font-size: 0.9rem;
             font-weight: 900;
         }
 
@@ -552,8 +615,8 @@
         .modal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(6, 7, 18, 0.72);
-            backdrop-filter: blur(4px);
+            background: rgba(6, 7, 18, 0.74);
+            backdrop-filter: blur(5px);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -563,17 +626,65 @@
 
         .modal-card {
             width: 100%;
-            max-width: 295px;
-            background: rgba(24, 25, 48, 0.96);
-            border: 1px solid rgba(255, 255, 255, 0.18);
+            max-width: 310px;
+            background: rgba(24, 25, 48, 0.97);
+            border: 1px solid rgba(255, 255, 255, 0.2);
             border-radius: 18px;
-            padding: 18px;
+            padding: 20px;
             text-align: center;
-            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
         }
 
-        .modal-card h2.win-title { color: #ffd166; font-size: 1.35rem; }
-        .modal-card h2.lose-title { color: #ff6b81; font-size: 1.25rem; }
+        .modal-card h2.win-title { color: #ffd166; font-size: 1.4rem; }
+        .modal-card h2.lose-title { color: #ff6b81; font-size: 1.3rem; }
+
+        /* ====== تنسيق شاشة سطح المكتب (Desktop) ====== */
+        @media (min-width: 780px) {
+            body { padding: 18px; }
+
+            .rgb-frame {
+                max-width: 880px;
+                height: calc(100dvh - 36px);
+                max-height: 680px;
+            }
+
+            .container {
+                padding: 16px 20px 10px;
+            }
+
+            h1 { font-size: 1.7rem; }
+
+            .game-layout.online-active {
+                flex-direction: row;
+                align-items: stretch;
+                gap: 16px;
+            }
+
+            .game-layout.online-active .game-main-col {
+                flex: 1.15;
+                justify-content: center;
+            }
+
+            .game-layout.online-active .chat-box {
+                flex: 0.85;
+                height: 100%;
+            }
+
+            .board {
+                max-width: 390px;
+                gap: 10px;
+            }
+
+            .cell {
+                font-size: 3.6rem;
+                border-radius: 18px;
+            }
+
+            .info-ticker {
+                font-size: 0.82rem;
+                padding: 7px 14px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -627,7 +738,7 @@
                     <div id="createRoomArea">
                         <button class="btn btn-primary" style="width:100%;" id="btnCreateRoom" onclick="createOnlineRoom()">إنشاء غرفة جديدة 🚀</button>
                         <div id="hostWaitingArea" class="hidden">
-                            <div style="font-size:0.72rem; color:#b8c1ec; margin-top:4px;">أرسل الدعوة لصديقك (يدخل الكود تلقائياً):</div>
+                            <div style="font-size:0.74rem; color:#b8c1ec; margin-top:4px;">أرسل الدعوة لصديقك (يدخل الكود تلقائياً):</div>
                             <div class="room-code-display" id="roomCodeText">-----</div>
                             <div class="actions">
                                 <button class="btn btn-secondary" onclick="copyRoomCode()">📋 نسخ الكود</button>
@@ -637,7 +748,7 @@
                     </div>
 
                     <div id="joinRoomArea" class="hidden">
-                        <div style="font-size:0.72rem; color:#b8c1ec;">أدخل كود الغرفة:</div>
+                        <div style="font-size:0.74rem; color:#b8c1ec;">أدخل كود الغرفة:</div>
                         <input type="text" id="joinCodeInput" class="online-input" maxlength="6" placeholder="A4K92">
                         <button class="btn btn-primary" style="width:100%;" id="btnJoinRoom" onclick="joinOnlineRoom()">انضمام للّعب 🎮</button>
                     </div>
@@ -645,7 +756,7 @@
                     <div class="online-status" id="onlineStatus"></div>
                 </div>
 
-                <button class="btn btn-primary" id="localStartBtn" style="width:100%; padding:10px;" onclick="startGame()">ابدأ اللعب 🚀</button>
+                <button class="btn btn-primary" id="localStartBtn" style="width:100%; padding:11px; font-size:0.95rem;" onclick="startGame()">ابدأ اللعب 🚀</button>
             </div>
 
             <!-- شاشة اللعبة -->
@@ -653,80 +764,85 @@
                 <div class="top-meta-row">
                     <div id="onlineGameBadge" class="online-badge hidden">🟢 أونلاين</div>
                     <button class="mini-toggle" id="soundToggleBtn" onclick="toggleSound()">🔊 الصوت</button>
-                    <button class="mini-toggle" id="infoToggleBtn" onclick="toggleInfoTicker()">📖 المعلومات</button>
+                    <button class="mini-toggle" id="infoToggleBtn" onclick="toggleInfoTicker()">📖 المعلومات: يعمل</button>
                 </div>
 
-                <!-- شريط المعلومات الدينية الإسلامية والعامة -->
+                <!-- شريط المعلومات الشامل -->
                 <div class="info-ticker" id="infoTicker" onclick="nextInfoTip()" title="اضغط للتغيير"></div>
 
-                <div class="scoreboard">
-                    <div class="score-box score-x">
-                        <span class="label" id="labelX">اللاعب الأول</span>
-                        <span class="val" id="scoreX">0</span>
-                    </div>
-                    <div class="score-box score-draw">
-                        <span class="label">تعادل</span>
-                        <span class="val" id="scoreDraw">0</span>
-                    </div>
-                    <div class="score-box score-o">
-                        <span class="label" id="labelO">الكمبيوتر</span>
-                        <span class="val" id="scoreO">0</span>
-                    </div>
-                </div>
+                <div class="game-layout" id="gameLayout">
+                    <!-- العمود الرئيسي (النتائج واللوحة والأزرار) -->
+                    <div class="game-main-col">
+                        <div class="scoreboard">
+                            <div class="score-box score-x">
+                                <span class="label" id="labelX">اللاعب الأول</span>
+                                <span class="val" id="scoreX">0</span>
+                            </div>
+                            <div class="score-box score-draw">
+                                <span class="label">تعادل</span>
+                                <span class="val" id="scoreDraw">0</span>
+                            </div>
+                            <div class="score-box score-o">
+                                <span class="label" id="labelO">الكمبيوتر</span>
+                                <span class="val" id="scoreO">0</span>
+                            </div>
+                        </div>
 
-                <div id="status">دور: X</div>
-                <div class="turn-progress-track">
-                    <div class="turn-progress-bar" id="turnProgressBar"></div>
-                </div>
+                        <div id="status">دور: X</div>
+                        <div class="turn-progress-track">
+                            <div class="turn-progress-bar" id="turnProgressBar"></div>
+                        </div>
 
-                <div class="board-wrap">
-                    <div class="board" id="board">
-                        <div class="cell" data-index="0"></div>
-                        <div class="cell" data-index="1"></div>
-                        <div class="cell" data-index="2"></div>
-                        <div class="cell" data-index="3"></div>
-                        <div class="cell" data-index="4"></div>
-                        <div class="cell" data-index="5"></div>
-                        <div class="cell" data-index="6"></div>
-                        <div class="cell" data-index="7"></div>
-                        <div class="cell" data-index="8"></div>
-                    </div>
-                </div>
+                        <div class="board-wrap">
+                            <div class="board" id="board">
+                                <div class="cell" data-index="0"></div>
+                                <div class="cell" data-index="1"></div>
+                                <div class="cell" data-index="2"></div>
+                                <div class="cell" data-index="3"></div>
+                                <div class="cell" data-index="4"></div>
+                                <div class="cell" data-index="5"></div>
+                                <div class="cell" data-index="6"></div>
+                                <div class="cell" data-index="7"></div>
+                                <div class="cell" data-index="8"></div>
+                            </div>
+                        </div>
 
-                <div class="actions">
-                    <button class="btn btn-primary" onclick="handleRestartClick()">🔄 جولة جديدة</button>
-                    <button class="btn btn-chat hidden" id="toggleChatBtn" onclick="toggleChat()">
-                        💬 الدردشة
-                        <span class="unread-badge hidden" id="unreadBadge">0</span>
-                    </button>
-                    <button class="btn btn-secondary" onclick="handleEndClick()">إنهاء</button>
-                </div>
-
-                <!-- الدردشة -->
-                <div class="chat-box hidden" id="chatBox">
-                    <div class="chat-messages" id="chatMessages"></div>
-
-                    <div class="quick-bar">
-                        <button class="emoji-btn" onclick="sendEmoji('😂')">😂</button>
-                        <button class="emoji-btn" onclick="sendEmoji('😎')">😎</button>
-                        <button class="emoji-btn" onclick="sendEmoji('🔥')">🔥</button>
-                        <button class="emoji-btn" onclick="sendEmoji('👏')">👏</button>
-                        <button class="emoji-btn" onclick="sendEmoji('😮')">😮</button>
-                        <button class="emoji-btn" onclick="sendEmoji('😢')">😢</button>
-                        <button class="emoji-btn" onclick="sendEmoji('❤️')">❤️</button>
+                        <div class="actions">
+                            <button class="btn btn-primary" onclick="handleRestartClick()">🔄 جولة جديدة</button>
+                            <button class="btn btn-chat hidden" id="toggleChatBtn" onclick="toggleChat()">
+                                💬 الدردشة
+                                <span class="unread-badge hidden" id="unreadBadge">0</span>
+                            </button>
+                            <button class="btn btn-secondary" onclick="handleEndClick()">إنهاء</button>
+                        </div>
                     </div>
 
-                    <div class="quick-bar">
-                        <button class="gift-btn" onclick="sendGift('🌹', 'وردة')">🌹 وردة</button>
-                        <button class="gift-btn" onclick="sendGift('👑', 'تاج')">👑 تاج</button>
-                        <button class="gift-btn" onclick="sendGift('🚀', 'صاروخ')">🚀 صاروخ</button>
-                        <button class="gift-btn" onclick="sendGift('🎂', 'كعكة')">🎂 كعكة</button>
-                        <button class="gift-btn" onclick="sendGift('💎', 'ألماسة')">💎 ألماسة</button>
-                    </div>
+                    <!-- عمود الدردشة (جانبي على الكمبيوتر وأسفل على الجوال) -->
+                    <div class="chat-box hidden" id="chatBox">
+                        <div class="chat-messages" id="chatMessages"></div>
 
-                    <div class="chat-input-row">
-                        <input type="text" id="chatInput" maxlength="120" placeholder="اكتب رسالة لصديقك..." onkeydown="if(event.key==='Enter') sendChatMessage()">
-                        <button onclick="sendChatMessage()">إرسال</button>
+                        <div class="quick-bar">
+                            <button class="emoji-btn" onclick="sendEmoji('😂')">😂</button>
+                            <button class="emoji-btn" onclick="sendEmoji('😎')">😎</button>
+                            <button class="emoji-btn" onclick="sendEmoji('🔥')">🔥</button>
+                            <button class="emoji-btn" onclick="sendEmoji('👏')">👏</button>
+                            <button class="emoji-btn" onclick="sendEmoji('😮')">😮</button>
+                            <button class="emoji-btn" onclick="sendEmoji('😢')">😢</button>
+                            <button class="emoji-btn" onclick="sendEmoji('❤️')">❤️</button>
+                        </div>
+
+                        <div class="quick-bar">
+                            <button class="gift-btn" onclick="sendGift('🌹', 'وردة')">🌹 وردة</button>
+                            <button class="gift-btn" onclick="sendGift('👑', 'تاج')">👑 تاج</button>
+                            <button class="gift-btn" onclick="sendGift('🚀', 'صاروخ')">🚀 صاروخ</button>
+                            <button class="gift-btn" onclick="sendGift('🎂', 'كعكة')">🎂 كعكة</button>
+                            <button class="gift-btn" onclick="sendGift('💎', 'ألماسة')">💎 ألماسة</button>
+                        </div>
+
+                        <div class="chat-input-row">
+                            <input type="text" id="chatInput" maxlength="120" placeholder="اكتب رسالة لصديقك..." onkeydown="if(event.key==='Enter') sendChatMessage()">
+                            <button onclick="sendChatMessage()">إرسال</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -772,6 +888,7 @@
         const statusText = document.getElementById('status');
         const setupScreen = document.getElementById('setupScreen');
         const gameScreen = document.getElementById('gameScreen');
+        const gameLayout = document.getElementById('gameLayout');
         const roundModal = document.getElementById('roundModal');
         const summaryModal = document.getElementById('summaryModal');
         const onlineStatus = document.getElementById('onlineStatus');
@@ -800,18 +917,53 @@
         let currentRoomCode = '';
         let joinTimeout = null;
 
-        // ====== بنك المعلومات الدينية الإسلامية والعامة ======
+        // ====== بنك المعلومات المنوّع (أذكار، صحة، أخلاق، تعلم، تقنية، عامة) ======
         const infoTips = [
-            { tag: 'معلومة إسلامية', text: 'قال ﷺ: «كلمتان خفيفتان على اللسان ثقيلتان في الميزان: سبحان الله وبحمده، سبحان الله العظيم».' },
-            { tag: 'معلومة إسلامية', text: 'أطول سورة في القرآن الكريم هي سورة البقرة، وأقصر سورة هي سورة الكوثر.' },
-            { tag: 'معلومة عامة', text: 'الأخطبوط يمتلك ثلاثة قلوب، ولون دمه أزرق بسبب احتوائه على النحاس.' },
-            { tag: 'معلومة إسلامية', text: 'عدد الأنبياء والرسل الذين ذُكرت أسماؤهم في القرآن الكريم هو 25 نبياً ورسولاً.' },
-            { tag: 'معلومة عامة', text: 'يستغرق ضوء الشمس نحو 8 دقائق و20 ثانية للوصول إلى كوكب الأرض.' },
-            { tag: 'معلومة إسلامية', text: 'الصلاة على النبي ﷺ يوم الجمعة وفي كل وقت ترفع الدرجات وتكفّر السيئات.' },
-            { tag: 'معلومة عامة', text: 'العسل الطبيعي هو الطعام الوحيد الذي لا يفسد أبداً مهما طال زمنه إذا حُفظ جيداً.' },
-            { tag: 'معلومة إسلامية', text: 'السورة التي تعدل ثلث القرآن في الأجر هي سورة الإخلاص.' },
-            { tag: 'معلومة عامة', text: 'يتجدد جلد الإنسان بالكامل تقريباً كل 28 إلى 30 يوماً.' },
-            { tag: 'معلومة إسلامية', text: 'قال ﷺ: «تبسمك في وجه أخيك لك صدقة».' }
+            // أذكار وأدعية
+            { tag: 'أذكار', color: '#2ed573', text: 'سبحان الله وبحمده، سبحان الله العظيم — كلمتان خفيفتان على اللسان ثقيلتان في الميزان.' },
+            { tag: 'دعاء', color: '#2ed573', text: 'اللهم إني أسألك علماً نافعاً، ورزقاً طيباً، وعملاً متقبلاً.' },
+            { tag: 'أذكار', color: '#2ed573', text: 'أستغفر الله العظيم وأتوب إليه — الاستغفار يفتح أبواب الرزق والبركة.' },
+            { tag: 'دعاء', color: '#2ed573', text: 'اللهم آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار.' },
+            { tag: 'أذكار', color: '#2ed573', text: 'اللهم صلِّ وسلّم على نبينا محمد — من صلّى عليه صلاة صلّى الله عليه بها عشراً.' },
+            { tag: 'معلومة إسلامية', color: '#2ed573', text: 'أطول سورة في القرآن الكريم هي سورة البقرة، وأقصر سورة هي سورة الكوثر.' },
+            { tag: 'معلومة إسلامية', color: '#2ed573', text: 'السورة التي تعدل ثلث القرآن في الأجر هي سورة الإخلاص.' },
+            { tag: 'معلومة إسلامية', color: '#2ed573', text: 'عدد الأنبياء والرسل الذين ذُكرت أسماؤهم في القرآن الكريم هو 25 نبياً ورسولاً.' },
+
+            // صحة وحياة
+            { tag: 'صحة', color: '#00e5ff', text: 'شرب كوب من الماء فور الاستيقاظ ينشط الدورة الدموية ويزيد التركيز طوال الصباح.' },
+            { tag: 'صحة', color: '#00e5ff', text: 'المشي لمدة 30 دقيقة يومياً يقلل من التوتر ويقوي القلب والمناعة.' },
+            { tag: 'صحة', color: '#00e5ff', text: 'النوم من 7 إلى 8 ساعات ليلاً يعيد شحن الذاكرة ويحسن المزاج بشكل ملحوظ.' },
+            { tag: 'صحة', color: '#00e5ff', text: 'إبعاد العين عن الشاشة كل 20 دقيقة والنظر لمسافة بعيدة 20 ثانية يحمي البصر من الإجهاد.' },
+            { tag: 'صحة', color: '#00e5ff', text: 'التنفس العميق 4 مرات متتالية يهدئ ضربات القلب ويقلل القلق في لحظات.' },
+            { tag: 'صحة', color: '#00e5ff', text: 'العسل الطبيعي هو الطعام الوحيد الذي لا يفسد أبداً مهما طال زمنه إذا حُفظ جيداً.' },
+            { tag: 'صحة', color: '#00e5ff', text: 'يتجدد جلد الإنسان بالكامل تقريباً كل 28 إلى 30 يوماً.' },
+
+            // أخلاق وقيم
+            { tag: 'أخلاق', color: '#ff4da6', text: 'قال ﷺ: «تبسمك في وجه أخيك لك صدقة».' },
+            { tag: 'أخلاق', color: '#ff4da6', text: 'الكلمة الطيبة تصنع يوماً سعيداً لغيرك وتترك أثراً جميلاً لا يُنسى.' },
+            { tag: 'أخلاق', color: '#ff4da6', text: 'الاعتذار عند الخطأ ليس ضعفاً، بل هو دليل على قوة الشخصية ورقي الأخلاق.' },
+            { tag: 'أخلاق', color: '#ff4da6', text: 'الاستماع باهتمام للآخرين من أسمى علامات الاحترام والمحبة.' },
+            { tag: 'أخلاق', color: '#ff4da6', text: 'الصدق يهدي إلى البر، ويمنحك ثقة الناس وراحة البال.' },
+            { tag: 'أخلاق', color: '#ff4da6', text: 'سامح لتعيش بسلام، فالتسامح يريح القلب قبل أن يرضي الآخرين.' },
+
+            // تعلم وتطوير ذات
+            { tag: 'تعلم', color: '#a29bfe', text: 'تعلّم مهارة جديدة لمدة 20 دقيقة يومياً يصنع فرقاً مذهلاً خلال سنة واحدة.' },
+            { tag: 'تعلم', color: '#a29bfe', text: 'أفضل طريقة لترسيخ أي معلومة في ذهنك هي أن تشرحها لشخص آخر.' },
+            { tag: 'تعلم', color: '#a29bfe', text: 'تدوين أهدافك اليومية على ورقة يرفع من احتمالية إنجازها بشكل كبير.' },
+            { tag: 'تعلم', color: '#a29bfe', text: 'الفشل ليس نهاية الطريق، بل هو خطوة طبيعية نحو الخبرة والنجاح.' },
+            { tag: 'تعلم', color: '#a29bfe', text: 'التركيز على مهمة واحدة في الوقت الواحد أسرع وأكثر إتقاناً من تعدد المهام.' },
+            { tag: 'تعلم', color: '#a29bfe', text: 'القراءة لمدة 15 دقيقة يومياً تثري مفرداتك وتوسع آفاق تفكيرك.' },
+
+            // تقنية وأخبار علمية عامة
+            { tag: 'تقنية', color: '#ffd166', text: 'أول موقع ويب في التاريخ أُطلق عام 1991 وما زال يعمل حتى اليوم.' },
+            { tag: 'تقنية', color: '#ffd166', text: 'الألعاب الجماعية الذكية تنشط سرعة البديهة واتخاذ القرار في العقل.' },
+            { tag: 'تقنية', color: '#ffd166', text: 'تحديث كلمات المرور وتفعيل التحقق بخطوتين يحمي حساباتك من أغلب محاولات الاختراق.' },
+            { tag: 'معلومة عامة', color: '#ffd166', text: 'الأخطبوط يمتلك ثلاثة قلوب، ولون دمه أزرق بسبب احتوائه على النحاس.' },
+            { tag: 'معلومة عامة', color: '#ffd166', text: 'يستغرق ضوء الشمس نحو 8 دقائق و20 ثانية للوصول إلى كوكب الأرض.' },
+            { tag: 'معلومة عامة', color: '#ffd166', text: 'تُعد صحراء أنتاركتيكا القطبية أكبر صحراء في العالم من حيث المساحة.' },
+            { tag: 'معلومة عامة', color: '#ffd166', text: 'اللغة العربية تضم أكثر من 12 مليون كلمة، مما يجعلها من أغنى لغات العالم.' },
+            { tag: 'معلومة عامة', color: '#ffd166', text: 'القلب البشري ينبض حوالي 100 ألف مرة يومياً ليضخ الدم إلى كامل الجسم.' },
+            { tag: 'معلومة عامة', color: '#ffd166', text: 'أول دولة استخدمت الورق في التاريخ هي الصين منذ أكثر من ألفي عام.' }
         ];
 
         let infoEnabled = localStorage.getItem('eiz_info_enabled') !== 'false';
@@ -829,11 +981,15 @@
             infoTicker.classList.remove('hidden');
             infoToggleBtn.textContent = '📖 المعلومات: يعمل';
             infoToggleBtn.classList.remove('off');
-            infoTicker.innerHTML = `<b>${item.tag}:</b> ${item.text}`;
+            infoTicker.innerHTML = `<span class="info-tag" style="background:${item.color};">${item.tag}</span> ${item.text}`;
         }
 
         function nextInfoTip() {
-            currentInfoIndex = (currentInfoIndex + 1) % infoTips.length;
+            let nextIdx;
+            do {
+                nextIdx = Math.floor(Math.random() * infoTips.length);
+            } while (nextIdx === currentInfoIndex && infoTips.length > 1);
+            currentInfoIndex = nextIdx;
             renderInfoTip();
         }
 
@@ -848,7 +1004,7 @@
             renderInfoTip();
             infoInterval = setInterval(() => {
                 if (infoEnabled && !gameScreen.classList.contains('hidden')) nextInfoTip();
-            }, 15000);
+            }, 14000);
         }
 
         // ====== حفظ الاسم تلقائياً ======
@@ -1179,7 +1335,6 @@
                 conn = peer.connect(PEER_PREFIX + code, { reliable: true });
                 setupConnection();
 
-                // مهلة 10 ثوانٍ في حال تعذر الوصول للغرفة أو كانت مغلقة
                 joinTimeout = setTimeout(() => {
                     if (!conn || !conn.open) {
                         if (joinBtn) joinBtn.disabled = false;
@@ -1254,6 +1409,7 @@
             document.getElementById('onlineGameBadge').classList.remove('hidden');
             document.getElementById('onlineGameBadge').textContent = `🟢 ${currentRoomCode}`;
 
+            gameLayout.classList.add('online-active');
             toggleChatBtn.classList.remove('hidden');
             chatBox.classList.remove('hidden');
             chatMessages.innerHTML = '';
@@ -1374,6 +1530,7 @@
             document.getElementById('labelX').textContent = `${playerNames.X} (X)`;
             document.getElementById('labelO').textContent = `${playerNames.O} (O)`;
             document.getElementById('onlineGameBadge').classList.add('hidden');
+            gameLayout.classList.remove('online-active');
             toggleChatBtn.classList.add('hidden');
             chatBox.classList.add('hidden');
 
@@ -1533,6 +1690,7 @@
             if (joinBtn) joinBtn.disabled = false;
             document.getElementById('hostWaitingArea').classList.add('hidden');
             onlineStatus.textContent = '';
+            gameLayout.classList.remove('online-active');
             gameScreen.classList.add('hidden');
             setupScreen.classList.remove('hidden');
         }
