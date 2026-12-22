@@ -1,0 +1,20 @@
+{
+  "name": "لعبة EiZ",
+  "short_name": "EiZ",
+  "description": "لعبة X-O أونلاين مع دردشة وهدايا ومؤثرات صوتية",
+  "start_url": "/eiz-game/",
+  "scope": "/eiz-game/",
+  "display": "standalone",
+  "background_color": "#0d0e1a",
+  "theme_color": "#1b1145",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
