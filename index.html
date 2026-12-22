@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>لعبة EiZ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; }
+
+        body {
+            font-family: 'Cairo', 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at top left, #1b1145, #0d0e1a 55%, #091c2b);
+            color: #fff;
+            overflow-x: hidden;
+            padding: 12px;
+        }
+
+        .rgb-frame {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 420px;
+            padding: 3px;
+            border-radius: 26px;
+            background: linear-gradient(135deg, #00e5ff, #ff2a85, #6c5ce7);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .container {
+            width: 100%;
+            background: rgba(18, 19, 36, 0.95);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 23px;
+            padding: 18px 15px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.85rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00e5ff, #ffffff, #ff4da6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hidden { display: none !important; }
+
+        .section-label {
+            text-align: right;
+            font-size: 0.82rem;
+            color: #b8c1ec;
+            margin: 8px 4px 5px;
+            font-weight: 700;
+        }
+
+        .mode-switch {
+            display: flex;
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 10px;
+            gap: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 8px 4px;
+            border: none;
+            border-radius: 9px;
+            background: transparent;
+            color: #b8c1ec;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(108, 92, 231, 0.4);
+        }
+
+        .mode-btn.active-starter {
+            background: linear-gradient(135deg, #00b894, #00e5ff);
+            color: #081c1a;
+        }
+
+        .player-setup-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar-preview {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid #00e5ff;
+        }
+        .avatar-preview.o-border { border-color: #ff4da6; }
+
+        .name-input-wrap { flex: 1; text-align: right; }
+        .name-input-wrap label { display: block; font-size: 0.75rem; color: #b8c1ec; margin-bottom: 2px; }
+        .name-input-wrap input {
+            width: 100%;
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .online-box {
+            background: rgba(0, 229, 255, 0.06);
+            border: 1px solid rgba(0, 229, 255, 0.2);
+            border-radius: 14px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        .room-code-display {
+            font-size: 1.7rem;
+            font-weight: 900;
+            letter-spacing: 4px;
+            color: #ffd166;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px dashed rgba(255, 209, 102, 0.5);
+            border-radius: 10px;
+            padding: 6px;
+            margin: 6px 0;
+            direction: ltr;
+        }
+
+        .online-input {
+            width: 100%;
+            padding: 8px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.4);
+            color: #ffd166;
+            font-family: inherit;
+            font-size: 1.25rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-align: center;
+            text-transform: uppercase;
+            outline: none;
+            margin: 6px 0;
+            direction: ltr;
+        }
+
+        .online-status { font-size: 0.8rem; color: #a8b2d1; margin-top: 5px; min-height: 18px; }
+
+        .online-badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            padding: 3px 9px;
+            border-radius: 15px;
+            background: rgba(46, 213, 115, 0.15);
+            color: #2ed573;
+            border: 1px solid rgba(46, 213, 115, 0.3);
+            margin-bottom: 8px;
+        }
+
+        .scoreboard {
+            display: grid;
+            grid-template-columns: 1fr 0.7fr 1fr;
+            gap: 6px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+
+        .score-box {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 12px;
+            padding: 6px 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .score-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            border: 2px solid transparent;
+        }
+        .score-x .score-avatar { border-color: #00e5ff; }
+        .score-o .score-avatar { border-color: #ff4da6; }
+
+        .score-box .label { font-size: 0.7rem; color: #d6dbeb; }
+        .score-box .val { font-size: 1.1rem; font-weight: 900; }
+        .score-x .val { color: #00e5ff; }
+        .score-draw .val { color: #ffd166; }
+        .score-o .val { color: #ff4da6; }
+
+        #status { font-size: 0.95rem; font-weight: 700; margin-bottom: 8px; min-height: 22px; color: #f8f9fa; }
+
+        .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+
+        .cell {
+            aspect-ratio: 1 / 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.35rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+            user-select: none;
+        }
+
+        .cell.x { color: #00e5ff; text-shadow: 0 0 10px rgba(0, 229, 255, 0.6); }
+        .cell.o { color: #ff4da6; text-shadow: 0 0 10px rgba(255, 77, 166, 0.6); }
+        .cell.win { background: rgba(46, 213, 115, 0.2); border-color: #2ed573; }
+
+        .actions { display: flex; gap: 6px; margin-bottom: 8px; }
+
+        .btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 11px;
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-primary { background: linear-gradient(135deg, #00b894, #00cec9); color: #081c1a; }
+        .btn-telegram { background: linear-gradient(135deg, #229ED9, #1d8ec4); color: #fff; }
+        .btn-secondary { background: rgba(255, 255, 255, 0.07); color: #dfe6e9; border: 1px solid rgba(255, 255, 255, 0.1); }
+        .btn-danger { background: linear-gradient(135deg, #ff4da6, #e84393); color: #fff; }
+        .btn-chat { background: linear-gradient(135deg, #6c5ce7, #a29bfe); color: #fff; position: relative; }
+
+        .unread-badge {
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            background: #ff2a85;
+            color: #fff;
+            font-size: 0.65rem;
+            font-weight: 900;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #121324;
+        }
+
+        /* ====== الدردشة الداخلية والإيموشنات والهدايا ====== */
+        .chat-box {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 10px;
+            margin-top: 8px;
+            text-align: right;
+        }
+
+        .chat-messages {
+            max-height: 135px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 8px;
+            padding: 4px;
+        }
+
+        .chat-msg {
+            padding: 6px 10px;
+            border-radius: 11px;
+            font-size: 0.8rem;
+            max-width: 85%;
+            word-wrap: break-word;
+            line-height: 1.4;
+        }
+
+        .chat-msg.me {
+            align-self: flex-start;
+            background: linear-gradient(135deg, #6c5ce7, #574b90);
+            color: #fff;
+            border-bottom-right-radius: 3px;
+        }
+
+        .chat-msg.them {
+            align-self: flex-end;
+            background: rgba(255, 255, 255, 0.1);
+            color: #f1f2f6;
+            border-bottom-left-radius: 3px;
+        }
+
+        .chat-msg.gift-msg {
+            align-self: center;
+            background: rgba(255, 209, 102, 0.15);
+            border: 1px solid rgba(255, 209, 102, 0.4);
+            color: #ffd166;
+            font-weight: 700;
+            max-width: 95%;
+            text-align: center;
+        }
+
+        .quick-bar {
+            display: flex;
+            gap: 5px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            margin-bottom: 6px;
+            scrollbar-width: none;
+        }
+        .quick-bar::-webkit-scrollbar { display: none; }
+
+        .emoji-btn, .gift-btn {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 9px;
+            padding: 4px 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.15s;
+        }
+        .emoji-btn:active, .gift-btn:active { transform: scale(1.25); }
+
+        .gift-btn {
+            background: rgba(255, 209, 102, 0.12);
+            border-color: rgba(255, 209, 102, 0.35);
+            font-size: 0.78rem;
+            color: #ffd166;
+            font-family: inherit;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .chat-input-row {
+            display: flex;
+            gap: 6px;
+        }
+
+        .chat-input-row input {
+            flex: 1;
+            padding: 7px 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(0, 0, 0, 0.4);
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.82rem;
+            outline: none;
+        }
+
+        .chat-input-row button {
+            padding: 7px 14px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #00e5ff, #00b894);
+            color: #081c1a;
+            font-family: inherit;
+            font-weight: 900;
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+
+        /* تأثير الهدية العائمة */
+        .gift-toast {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            animation: giftPop 2.4s ease forwards;
+        }
+
+        .gift-toast .gift-icon {
+            font-size: 5rem;
+            filter: drop-shadow(0 0 25px rgba(255, 209, 102, 0.8));
+        }
+
+        .gift-toast .gift-label {
+            margin-top: 8px;
+            background: rgba(18, 19, 36, 0.92);
+            border: 1px solid #ffd166;
+            color: #ffd166;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 900;
+        }
+
+        @keyframes giftPop {
+            0% { opacity: 0; transform: scale(0.4) translateY(30px); }
+            15% { opacity: 1; transform: scale(1.15) translateY(0); }
+            25% { transform: scale(1); }
+            80% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.8) translateY(-40px); }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(6, 7, 18, 0.75);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 12px;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 300px;
+            background: rgba(24, 25, 48, 0.98);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 18px;
+            padding: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="rgb-frame">
+        <div class="container">
+            <h1>لعبة EiZ</h1>
+
+            <!-- شاشة الإعداد -->
+            <div id="setupScreen">
+                <div class="section-label">نمط اللعب:</div>
+                <div class="mode-switch">
+                    <button class="mode-btn active" id="modeCpu" onclick="selectSetupMode('cpu')">🤖 فردي</button>
+                    <button class="mode-btn" id="modePvp" onclick="selectSetupMode('pvp')">👥 نفس الجهاز</button>
+                    <button class="mode-btn" id="modeOnline" onclick="selectSetupMode('online')">🌐 أونلاين</button>
+                </div>
+
+                <div id="starterSection">
+                    <div class="section-label">من يبدأ الجولة؟</div>
+                    <div class="mode-switch">
+                        <button class="mode-btn active-starter" id="startX" onclick="selectStarter('X')">X يبدأ</button>
+                        <button class="mode-btn" id="startO" onclick="selectStarter('O')">O يبدأ</button>
+                        <button class="mode-btn" id="startRandom" onclick="selectStarter('random')">🎲 عشوائي</button>
+                    </div>
+                </div>
+
+                <div class="player-setup-card">
+                    <div class="avatar-preview" id="previewX">😎</div>
+                    <div class="name-input-wrap">
+                        <label id="labelSetupX">اسم اللاعب (X)</label>
+                        <input type="text" id="inputNameX" value="اللاعب الأول">
+                    </div>
+                </div>
+
+                <div class="player-setup-card hidden" id="setupPlayerO">
+                    <div class="avatar-preview o-border" id="previewO">🎮</div>
+                    <div class="name-input-wrap">
+                        <label>اسم اللاعب (O)</label>
+                        <input type="text" id="inputNameO" value="اللاعب الثاني">
+                    </div>
+                </div>
+
+                <!-- قسم الأونلاين -->
+                <div class="online-box hidden" id="onlinePanel">
+                    <div class="mode-switch" style="margin-bottom:6px;">
+                        <button class="mode-btn active-starter" id="btnCreateTab" onclick="switchOnlineTab('create')">✨ إنشاء غرفة</button>
+                        <button class="mode-btn" id="btnJoinTab" onclick="switchOnlineTab('join')">🔗 انضمام بكود</button>
+                    </div>
+
+                    <div id="createRoomArea">
+                        <button class="btn btn-primary" style="width:100%;" id="btnCreateRoom" onclick="createOnlineRoom()">إنشاء غرفة جديدة 🚀</button>
+                        <div id="hostWaitingArea" class="hidden">
+                            <div style="font-size:0.75rem; color:#b8c1ec; margin-top:4px;">أرسل الكود لصديقك:</div>
+                            <div class="room-code-display" id="roomCodeText">-----</div>
+                            <div class="actions">
+                                <button class="btn btn-secondary" onclick="copyRoomCode()">📋 نسخ</button>
+                                <button class="btn btn-telegram" onclick="shareOnTelegram()">📤 إرسال بتيليجرام</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="joinRoomArea" class="hidden">
+                        <div style="font-size:0.75rem; color:#b8c1ec;">أدخل كود الغرفة:</div>
+                        <input type="text" id="joinCodeInput" class="online-input" maxlength="6" placeholder="مثال: A4K92">
+                        <button class="btn btn-primary" style="width:100%;" onclick="joinOnlineRoom()">انضمام للّعب 🎮</button>
+                    </div>
+
+                    <div class="online-status" id="onlineStatus"></div>
+                </div>
+
+                <button class="btn btn-primary" id="localStartBtn" style="width:100%;" onclick="startGame()">ابدأ اللعب 🚀</button>
+            </div>
+
+            <!-- شاشة اللعبة -->
+            <div id="gameScreen" class="hidden">
+                <div id="onlineGameBadge" class="online-badge hidden">🟢 أونلاين</div>
+
+                <div class="scoreboard">
+                    <div class="score-box score-x">
+                        <div class="score-avatar">😎</div>
+                        <span class="label" id="labelX">اللاعب الأول</span>
+                        <span class="val" id="scoreX">0</span>
+                    </div>
+                    <div class="score-box score-draw">
+                        <span class="label">تعادل</span>
+                        <span class="val" id="scoreDraw">0</span>
+                    </div>
+                    <div class="score-box score-o">
+                        <div class="score-avatar" id="boardAvatarO">🤖</div>
+                        <span class="label" id="labelO">الكمبيوتر</span>
+                        <span class="val" id="scoreO">0</span>
+                    </div>
+                </div>
+
+                <div id="status">دور: X</div>
+
+                <div class="board" id="board">
+                    <div class="cell" data-index="0"></div>
+                    <div class="cell" data-index="1"></div>
+                    <div class="cell" data-index="2"></div>
+                    <div class="cell" data-index="3"></div>
+                    <div class="cell" data-index="4"></div>
+                    <div class="cell" data-index="5"></div>
+                    <div class="cell" data-index="6"></div>
+                    <div class="cell" data-index="7"></div>
+                    <div class="cell" data-index="8"></div>
+                </div>
+
+                <div class="actions">
+                    <button class="btn btn-primary" onclick="handleRestartClick()">🔄 جولة جديدة</button>
+                    <button class="btn btn-chat hidden" id="toggleChatBtn" onclick="toggleChat()">
+                        💬 الدردشة
+                        <span class="unread-badge hidden" id="unreadBadge">0</span>
+                    </button>
+                    <button class="btn btn-secondary" onclick="handleEndClick()">إنهاء</button>
+                </div>
+
+                <!-- صندوق الدردشة والإيموشنات والهدايا -->
+                <div class="chat-box hidden" id="chatBox">
+                    <div class="chat-messages" id="chatMessages"></div>
+
+                    <!-- شريط الإيموشنات السريعة -->
+                    <div class="quick-bar">
+                        <button class="emoji-btn" onclick="sendEmoji('😂')">😂</button>
+                        <button class="emoji-btn" onclick="sendEmoji('😎')">😎</button>
+                        <button class="emoji-btn" onclick="sendEmoji('🔥')">🔥</button>
+                        <button class="emoji-btn" onclick="sendEmoji('👏')">👏</button>
+                        <button class="emoji-btn" onclick="sendEmoji('😮')">😮</button>
+                        <button class="emoji-btn" onclick="sendEmoji('😢')">😢</button>
+                        <button class="emoji-btn" onclick="sendEmoji('🤔')">🤔</button>
+                        <button class="emoji-btn" onclick="sendEmoji('❤️')">❤️</button>
+                    </div>
+
+                    <!-- شريط الهدايا -->
+                    <div class="quick-bar">
+                        <button class="gift-btn" onclick="sendGift('🌹', 'وردة')">🌹 وردة</button>
+                        <button class="gift-btn" onclick="sendGift('👑', 'تاج')">👑 تاج</button>
+                        <button class="gift-btn" onclick="sendGift('🚀', 'صاروخ')">🚀 صاروخ</button>
+                        <button class="gift-btn" onclick="sendGift('🎂', 'كعكة')">🎂 كعكة</button>
+                        <button class="gift-btn" onclick="sendGift('💎', 'ألماسة')">💎 ألماسة</button>
+                    </div>
+
+                    <div class="chat-input-row">
+                        <input type="text" id="chatInput" maxlength="120" placeholder="اكتب رسالة لصديقك..." onkeydown="if(event.key==='Enter') sendChatMessage()">
+                        <button onclick="sendChatMessage()">إرسال</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- حاوية إظهار تأثير الهدية -->
+    <div id="giftAnimationArea"></div>
+
+    <!-- نوافذ النهاية -->
+    <div class="modal-overlay hidden" id="roundModal">
+        <div class="modal-card">
+            <h2 id="modalTitle">انتهت الجولة!</h2>
+            <p id="modalDesc" style="margin: 10px 0 15px; color:#b8c1ec; font-size:0.9rem;"></p>
+            <div class="actions">
+                <button class="btn btn-primary" onclick="handleRestartClick()">جولة جديدة</button>
+                <button class="btn btn-danger" onclick="handleEndClick()">إنهاء</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="summaryModal">
+        <div class="modal-card">
+            <h2>النتيجة النهائية</h2>
+            <p id="summaryText" style="margin: 10px 0 15px; color:#b8c1ec; font-size:0.95rem;"></p>
+            <button class="btn btn-primary" style="width:100%;" onclick="returnToSetup()">العودة للبداية</button>
+        </div>
+    </div>
+
+    <script>
+        const GAME_LINK = 'https://t.me/EiZ_game_bot/EiZgame';
+        const PEER_PREFIX = 'eiz-xo-room-';
+
+        const cells = document.querySelectorAll('.cell');
+        const statusText = document.getElementById('status');
+        const setupScreen = document.getElementById('setupScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const roundModal = document.getElementById('roundModal');
+        const summaryModal = document.getElementById('summaryModal');
+        const onlineStatus = document.getElementById('onlineStatus');
+        const chatBox = document.getElementById('chatBox');
+        const chatMessages = document.getElementById('chatMessages');
+        const toggleChatBtn = document.getElementById('toggleChatBtn');
+        const unreadBadge = document.getElementById('unreadBadge');
+
+        let mode = 'cpu';
+        let starterPreference = 'X';
+        let currentPlayer = 'X';
+        let board = ['', '', '', '', '', '', '', '', ''];
+        let gameActive = true;
+        let isCpuThinking = false;
+        let scores = { X: 0, O: 0, draw: 0 };
+        let playerNames = { X: 'اللاعب الأول', O: 'الكمبيوتر' };
+        let unreadCount = 0;
+
+        let peer = null;
+        let conn = null;
+        let myOnlineSymbol = null;
+        let currentRoomCode = '';
+
+        const winningConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+
+        function selectSetupMode(selectedMode) {
+            mode = selectedMode;
+            document.getElementById('modeCpu').classList.toggle('active', mode === 'cpu');
+            document.getElementById('modePvp').classList.toggle('active', mode === 'pvp');
+            document.getElementById('modeOnline').classList.toggle('active', mode === 'online');
+
+            document.getElementById('setupPlayerO').classList.toggle('hidden', mode !== 'pvp');
+            document.getElementById('onlinePanel').classList.toggle('hidden', mode !== 'online');
+            document.getElementById('localStartBtn').classList.toggle('hidden', mode === 'online');
+            document.getElementById('starterSection').classList.toggle('hidden', mode === 'online');
+        }
+
+        function switchOnlineTab(tab) {
+            const isCreate = tab === 'create';
+            document.getElementById('btnCreateTab').classList.toggle('active-starter', isCreate);
+            document.getElementById('btnJoinTab').classList.toggle('active-starter', !isCreate);
+            document.getElementById('createRoomArea').classList.toggle('hidden', !isCreate);
+            document.getElementById('joinRoomArea').classList.toggle('hidden', isCreate);
+            onlineStatus.textContent = '';
+        }
+
+        function selectStarter(pref) {
+            starterPreference = pref;
+            document.getElementById('startX').classList.toggle('active-starter', pref === 'X');
+            document.getElementById('startO').classList.toggle('active-starter', pref === 'O');
+            document.getElementById('startRandom').classList.toggle('active-starter', pref === 'random');
+        }
+
+        function generateRoomCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 5; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        function createOnlineRoom() {
+            if (peer) { try { peer.destroy(); } catch(e){} }
+            currentRoomCode = generateRoomCode();
+            myOnlineSymbol = 'X';
+            onlineStatus.textContent = '⏳ جاري إنشاء الغرفة...';
+            document.getElementById('btnCreateRoom').disabled = true;
+
+            peer = new Peer(PEER_PREFIX + currentRoomCode, {
+                config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }
+            });
+
+            peer.on('open', () => {
+                document.getElementById('btnCreateRoom').classList.add('hidden');
+                document.getElementById('hostWaitingArea').classList.remove('hidden');
+                document.getElementById('roomCodeText').textContent = currentRoomCode;
+                onlineStatus.textContent = '⏳ بانتظار انضمام صديقك بالكود...';
+            });
+
+            peer.on('connection', (incomingConn) => {
+                conn = incomingConn;
+                setupConnection();
+            });
+
+            peer.on('error', () => {
+                document.getElementById('btnCreateRoom').disabled = false;
+                onlineStatus.textContent = '⚠️ تأكد من الاتصال وأعد المحاولة.';
+            });
+        }
+
+        function joinOnlineRoom() {
+            const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
+            if (code.length < 4) {
+                onlineStatus.textContent = '⚠️ أدخل كود الغرفة أولاً.';
+                return;
+            }
+            if (peer) { try { peer.destroy(); } catch(e){} }
+            currentRoomCode = code;
+            myOnlineSymbol = 'O';
+            onlineStatus.textContent = '⏳ جاري الاتصال باللعبة...';
+
+            peer = new Peer({
+                config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }
+            });
+
+            peer.on('open', () => {
+                conn = peer.connect(PEER_PREFIX + code, { reliable: true });
+                setupConnection();
+            });
+
+            peer.on('error', () => {
+                onlineStatus.textContent = '⚠️ تعذر العثور على الغرفة. تحقق من الكود.';
+            });
+        }
+
+        function setupConnection() {
+            conn.on('open', () => {
+                const myName = document.getElementById('inputNameX').value.trim() || 'اللاعب';
+                if (myOnlineSymbol === 'O') {
+                    conn.send({ type: 'joinInfo', name: myName });
+                }
+            });
+
+            conn.on('data', (data) => {
+                if (data.type === 'joinInfo' && myOnlineSymbol === 'X') {
+                    playerNames.X = document.getElementById('inputNameX').value.trim() || 'اللاعب الأول';
+                    playerNames.O = data.name || 'اللاعب الثاني';
+                    conn.send({ type: 'start', names: playerNames, starter: 'X' });
+                    launchOnlineGame('X');
+                }
+                else if (data.type === 'start' && myOnlineSymbol === 'O') {
+                    playerNames = data.names;
+                    launchOnlineGame(data.starter);
+                }
+                else if (data.type === 'move') {
+                    makeMove(data.index, data.player);
+                }
+                else if (data.type === 'chat') {
+                    appendChatMessage(data.sender, data.text, 'them');
+                }
+                else if (data.type === 'gift') {
+                    appendGiftMessage(data.sender, data.icon, data.label, false);
+                    showGiftToast(data.icon, `${data.sender} أرسل لك ${data.label}`);
+                }
+                else if (data.type === 'restart') {
+                    roundModal.classList.add('hidden');
+                    resetRound(data.starter);
+                }
+                else if (data.type === 'end') {
+                    roundModal.classList.add('hidden');
+                    showEndGameSummary();
+                }
+            });
+
+            conn.on('close', () => {
+                if (!gameScreen.classList.contains('hidden')) {
+                    statusText.textContent = '🔌 انقطع اتصال اللاعب الآخر.';
+                    gameActive = false;
+                }
+            });
+        }
+
+        function launchOnlineGame(firstPlayer) {
+            document.getElementById('labelX').textContent = `${playerNames.X} (X)`;
+            document.getElementById('labelO').textContent = `${playerNames.O} (O)`;
+            document.getElementById('boardAvatarO').textContent = '🎮';
+            document.getElementById('onlineGameBadge').classList.remove('hidden');
+            document.getElementById('onlineGameBadge').textContent = `🟢 أونلاين • رمز ${currentRoomCode}`;
+
+            // إظهار زر الدردشة وتنظيف الرسائل السابقة
+            toggleChatBtn.classList.remove('hidden');
+            chatBox.classList.add('hidden');
+            chatMessages.innerHTML = '';
+            unreadCount = 0;
+            updateUnreadBadge();
+
+            scores = { X: 0, O: 0, draw: 0 };
+            updateScoreUI();
+            setupScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            resetRound(firstPlayer);
+        }
+
+        // ====== وظائف الدردشة والإيموشنات والهدايا ======
+        function toggleChat() {
+            const isHidden = chatBox.classList.toggle('hidden');
+            if (!isHidden) {
+                unreadCount = 0;
+                updateUnreadBadge();
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        }
+
+        function updateUnreadBadge() {
+            if (unreadCount > 0) {
+                unreadBadge.textContent = unreadCount;
+                unreadBadge.classList.remove('hidden');
+            } else {
+                unreadBadge.classList.add('hidden');
+            }
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text || !conn || !conn.open) return;
+
+            const myName = playerNames[myOnlineSymbol] || 'أنا';
+            conn.send({ type: 'chat', sender: myName, text });
+            appendChatMessage('أنا', text, 'me');
+            input.value = '';
+        }
+
+        function sendEmoji(emoji) {
+            if (!conn || !conn.open) return;
+            const myName = playerNames[myOnlineSymbol] || 'أنا';
+            conn.send({ type: 'chat', sender: myName, text: emoji });
+            appendChatMessage('أنا', emoji, 'me');
+        }
+
+        function sendGift(icon, label) {
+            if (!conn || !conn.open) return;
+            const myName = playerNames[myOnlineSymbol] || 'أنا';
+            conn.send({ type: 'gift', sender: myName, icon, label });
+            appendGiftMessage('أنت', icon, label, true);
+            showGiftToast(icon, `أرسلت ${label}!`);
+        }
+
+        function appendChatMessage(sender, text, side) {
+            const div = document.createElement('div');
+            div.className = `chat-msg ${side}`;
+            div.textContent = side === 'me' ? text : `${sender}: ${text}`;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            if (side === 'them' && chatBox.classList.contains('hidden')) {
+                unreadCount++;
+                updateUnreadBadge();
+            }
+        }
+
+        function appendGiftMessage(sender, icon, label, isMe) {
+            const div = document.createElement('div');
+            div.className = 'chat-msg gift-msg';
+            div.textContent = isMe
+                ? `🎁 أرسلت ${icon} (${label})`
+                : `🎁 ${sender} أرسل لك ${icon} (${label})`;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            if (!isMe && chatBox.classList.contains('hidden')) {
+                unreadCount++;
+                updateUnreadBadge();
+            }
+        }
+
+        function showGiftToast(icon, labelText) {
+            const area = document.getElementById('giftAnimationArea');
+            area.innerHTML = '';
+            const toast = document.createElement('div');
+            toast.className = 'gift-toast';
+            toast.innerHTML = `<div class="gift-icon">${icon}</div><div class="gift-label">${labelText}</div>`;
+            area.appendChild(toast);
+            setTimeout(() => { if (toast.parentNode) toast.remove(); }, 2500);
+        }
+
+        function copyRoomCode() {
+            navigator.clipboard.writeText(currentRoomCode).then(() => {
+                onlineStatus.textContent = '📋 تم نسخ الكود: ' + currentRoomCode;
+            });
+        }
+
+        function shareOnTelegram() {
+            const text = `تعال نلعب EiZ (X-O) أونلاين!\nافتح اللعبة من الرابط واختر (أونلاين ← انضمام) ثم اكتب الكود:\n${currentRoomCode}`;
+            window.open(`https://t.me/share/url?url=${encodeURIComponent(GAME_LINK)}&text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        function startGame() {
+            playerNames.X = document.getElementById('inputNameX').value.trim() || 'اللاعب الأول';
+            playerNames.O = mode === 'cpu' ? 'الكمبيوتر' : (document.getElementById('inputNameO').value.trim() || 'اللاعب الثاني');
+
+            document.getElementById('labelX').textContent = `${playerNames.X} (X)`;
+            document.getElementById('labelO').textContent = `${playerNames.O} (O)`;
+            document.getElementById('boardAvatarO').textContent = mode === 'cpu' ? '🤖' : '🎮';
+            document.getElementById('onlineGameBadge').classList.add('hidden');
+            toggleChatBtn.classList.add('hidden');
+            chatBox.classList.add('hidden');
+
+            scores = { X: 0, O: 0, draw: 0 };
+            updateScoreUI();
+            setupScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            resetRound(starterPreference === 'random' ? (Math.random() < 0.5 ? 'X' : 'O') : starterPreference);
+        }
+
+        function handleCellClick(e) {
+            const index = Number(e.target.getAttribute('data-index'));
+            if (board[index] !== '' || !gameActive || isCpuThinking) return;
+
+            if (mode === 'online' && currentPlayer !== myOnlineSymbol) return;
+
+            makeMove(index, currentPlayer);
+
+            if (mode === 'online' && conn && conn.open) {
+                conn.send({ type: 'move', index, player: myOnlineSymbol });
+            } else if (mode === 'cpu' && gameActive && currentPlayer === 'O') {
+                isCpuThinking = true;
+                statusText.textContent = `يفكر الكمبيوتر...`;
+                setTimeout(() => {
+                    const bestMove = getBestMove();
+                    if (bestMove !== -1) makeMove(bestMove, 'O');
+                    isCpuThinking = false;
+                }, 400);
+            }
+        }
+
+        function makeMove(index, player) {
+            if (board[index] !== '') return;
+            board[index] = player;
+
+            const cell = cells[index];
+            cell.textContent = player;
+            cell.classList.add(player.toLowerCase());
+
+            const winCombo = getWinningCombo(board);
+            if (winCombo) {
+                winCombo.forEach(i => cells[i].classList.add('win'));
+                scores[player]++;
+                updateScoreUI();
+                gameActive = false;
+                setTimeout(() => openRoundModal(player), 400);
+                return;
+            }
+
+            if (!board.includes('')) {
+                scores.draw++;
+                updateScoreUI();
+                gameActive = false;
+                setTimeout(() => openRoundModal('draw'), 400);
+                return;
+            }
+
+            currentPlayer = player === 'X' ? 'O' : 'X';
+            updateTurnStatus();
+        }
+
+        function updateTurnStatus() {
+            if (mode === 'online') {
+                statusText.textContent = currentPlayer === myOnlineSymbol
+                    ? `✨ دورك الآن (${myOnlineSymbol})`
+                    : `⏳ دور ${playerNames[currentPlayer]}...`;
+            } else {
+                statusText.textContent = `دور: ${playerNames[currentPlayer]} (${currentPlayer})`;
+            }
+        }
+
+        function openRoundModal(result) {
+            const title = document.getElementById('modalTitle');
+            const desc = document.getElementById('modalDesc');
+
+            if (result === 'draw') {
+                title.textContent = 'تعادل!';
+                desc.textContent = 'انتهت الجولة بالتعادل!';
+            } else {
+                title.textContent = `🎉 فاز ${playerNames[result]}!`;
+                desc.textContent = 'أداء رائع!';
+            }
+            roundModal.classList.remove('hidden');
+        }
+
+        function handleRestartClick() {
+            roundModal.classList.add('hidden');
+            const nextStarter = currentPlayer === 'X' ? 'O' : 'X';
+            if (mode === 'online' && conn && conn.open) {
+                conn.send({ type: 'restart', starter: nextStarter });
+            }
+            resetRound(nextStarter);
+        }
+
+        function handleEndClick() {
+            roundModal.classList.add('hidden');
+            if (mode === 'online' && conn && conn.open) {
+                conn.send({ type: 'end' });
+            }
+            showEndGameSummary();
+        }
+
+        function showEndGameSummary() {
+            let winText = 'انتهت المباراة بالتعادل!';
+            if (scores.X > scores.O) winText = `🏆 الفائز النهائي: ${playerNames.X}`;
+            else if (scores.O > scores.X) winText = `🏆 الفائز النهائي: ${playerNames.O}`;
+
+            document.getElementById('summaryText').innerHTML =
+                `<strong>${winText}</strong><br><br>` +
+                `${playerNames.X}: ${scores.X} | ${playerNames.O}: ${scores.O} | تعادل: ${scores.draw}`;
+            summaryModal.classList.remove('hidden');
+        }
+
+        function returnToSetup() {
+            summaryModal.classList.add('hidden');
+            if (peer) { try { peer.destroy(); } catch(e){} peer = null; }
+            document.getElementById('btnCreateRoom').classList.remove('hidden');
+            document.getElementById('btnCreateRoom').disabled = false;
+            document.getElementById('hostWaitingArea').classList.add('hidden');
+            onlineStatus.textContent = '';
+            gameScreen.classList.add('hidden');
+            setupScreen.classList.remove('hidden');
+        }
+
+        function getWinningCombo(b) {
+            for (const combo of winningConditions) {
+                const [a, c, d] = combo;
+                if (b[a] && b[a] === b[c] && b[a] === b[d]) return combo;
+            }
+            return null;
+        }
+
+        function getBestMove() {
+            for (let i = 0; i < 9; i++) {
+                if (board[i] === '') { board[i] = 'O'; if (getWinningCombo(board)) { board[i] = ''; return i; } board[i] = ''; }
+            }
+            for (let i = 0; i < 9; i++) {
+                if (board[i] === '') { board[i] = 'X'; if (getWinningCombo(board)) { board[i] = ''; return i; } board[i] = ''; }
+            }
+            const empties = board.map((v, i) => v === '' ? i : null).filter(v => v !== null);
+            return empties[Math.floor(Math.random() * empties.length)] ?? -1;
+        }
+
+        function updateScoreUI() {
+            document.getElementById('scoreX').textContent = scores.X;
+            document.getElementById('scoreO').textContent = scores.O;
+            document.getElementById('scoreDraw').textContent = scores.draw;
+        }
+
+        function resetRound(forcedStarter) {
+            board = ['', '', '', '', '', '', '', '', ''];
+            gameActive = true;
+            isCpuThinking = false;
+            currentPlayer = forcedStarter;
+
+            cells.forEach(cell => {
+                cell.textContent = '';
+                cell.className = 'cell';
+            });
+
+            updateTurnStatus();
+        }
+    </script>
+</body>
+</html>
