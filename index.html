@@ -113,6 +113,7 @@
             margin-bottom: 8px;
             gap: 4px;
             border: 1px solid rgba(255, 255, 255, 0.08);
+            flex-shrink: 0;
         }
 
         .mode-btn {
@@ -149,6 +150,7 @@
             display: flex;
             align-items: center;
             gap: 9px;
+            flex-shrink: 0;
         }
 
         .avatar-preview {
@@ -184,6 +186,7 @@
             border-radius: 13px;
             padding: 10px;
             margin-bottom: 8px;
+            flex-shrink: 0;
         }
 
         .room-code-display {
@@ -218,6 +221,16 @@
         }
 
         .online-status { font-size: 0.8rem; color: #a8b2d1; margin-top: 5px; min-height: 18px; }
+
+        /* تثبيت حجم زر البدء ليكون طبيعياً ومتناسقاً */
+        #localStartBtn {
+            flex: 0 0 auto !important;
+            width: 100%;
+            padding: 12px 16px;
+            margin-top: 6px;
+            font-size: 1rem;
+            height: auto;
+        }
 
         /* ====== شاشة اللعبة ====== */
         #gameScreen {
@@ -754,7 +767,7 @@
                     <div class="online-status" id="onlineStatus"></div>
                 </div>
 
-                <button class="btn btn-primary" id="localStartBtn" style="width:100%; padding:11px; font-size:0.96rem;" onclick="startGame()">ابدأ اللعب 🚀</button>
+                <button class="btn btn-primary" id="localStartBtn" onclick="startGame()">ابدأ اللعب 🚀</button>
             </div>
 
             <!-- شاشة اللعبة -->
