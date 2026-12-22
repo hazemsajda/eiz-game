@@ -6,7 +6,7 @@
     <title>لعبة EiZ</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#1b1145">
-    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;900&display=swap" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -639,7 +639,7 @@
                     <div id="joinRoomArea" class="hidden">
                         <div style="font-size:0.72rem; color:#b8c1ec;">أدخل كود الغرفة:</div>
                         <input type="text" id="joinCodeInput" class="online-input" maxlength="6" placeholder="A4K92">
-                        <button class="btn btn-primary" style="width:100%;" onclick="joinOnlineRoom()">انضمام للّعب 🎮</button>
+                        <button class="btn btn-primary" style="width:100%;" id="btnJoinRoom" onclick="joinOnlineRoom()">انضمام للّعب 🎮</button>
                     </div>
 
                     <div class="online-status" id="onlineStatus"></div>
@@ -798,6 +798,7 @@
         let conn = null;
         let myOnlineSymbol = null;
         let currentRoomCode = '';
+        let joinTimeout = null;
 
         // ====== بنك المعلومات الدينية الإسلامية والعامة ======
         const infoTips = [
@@ -1108,17 +1109,38 @@
             return code;
         }
 
+        // ====== إعدادات الاتصال مع خوادم STUN + TURN المجانية ======
         const PEER_CONFIG = {
             config: {
                 iceServers: [
                     { urls: 'stun:stun.l.google.com:19302' },
                     { urls: 'stun:stun1.l.google.com:19302' },
-                    { urls: 'stun:global.stun.twilio.com:3478' }
+                    { urls: 'stun:global.stun.twilio.com:3478' },
+                    {
+                        urls: 'turn:openrelay.metered.ca:80',
+                        username: 'openrelayproject',
+                        credential: 'openrelayproject'
+                    },
+                    {
+                        urls: 'turn:openrelay.metered.ca:443',
+                        username: 'openrelayproject',
+                        credential: 'openrelayproject'
+                    },
+                    {
+                        urls: 'turn:openrelay.metered.ca:443?transport=tcp',
+                        username: 'openrelayproject',
+                        credential: 'openrelayproject'
+                    }
                 ]
             }
         };
 
+        function clearJoinTimeout() {
+            if (joinTimeout) { clearTimeout(joinTimeout); joinTimeout = null; }
+        }
+
         function createOnlineRoom() {
+            clearJoinTimeout();
             if (peer) { try { peer.destroy(); } catch(e){} }
             currentRoomCode = generateRoomCode();
             myOnlineSymbol = 'X';
@@ -1131,7 +1153,7 @@
                 document.getElementById('btnCreateRoom').classList.add('hidden');
                 document.getElementById('hostWaitingArea').classList.remove('hidden');
                 document.getElementById('roomCodeText').textContent = currentRoomCode;
-                onlineStatus.textContent = '⏳ بانتظار انضمام صديقك...';
+                onlineStatus.textContent = '⏳ بانتظار انضمام صديقك... (لا تغلق اللعبة)';
             });
 
             peer.on('connection', (incomingConn) => { conn = incomingConn; setupConnection(); });
@@ -1142,20 +1164,42 @@
         }
 
         function joinOnlineRoom() {
+            clearJoinTimeout();
             const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
             if (code.length < 4) { onlineStatus.textContent = '⚠️ أدخل كود الغرفة أولاً.'; return; }
             if (peer) { try { peer.destroy(); } catch(e){} }
             currentRoomCode = code;
             myOnlineSymbol = 'O';
             onlineStatus.textContent = '⏳ جاري الاتصال بالغرفة...';
+            const joinBtn = document.getElementById('btnJoinRoom');
+            if (joinBtn) joinBtn.disabled = true;
 
             peer = new Peer(PEER_CONFIG);
-            peer.on('open', () => { conn = peer.connect(PEER_PREFIX + code, { reliable: true }); setupConnection(); });
-            peer.on('error', () => { onlineStatus.textContent = '⚠️ تعذر العثور على الغرفة. تحقق من الكود.'; });
+            peer.on('open', () => {
+                conn = peer.connect(PEER_PREFIX + code, { reliable: true });
+                setupConnection();
+
+                // مهلة 10 ثوانٍ في حال تعذر الوصول للغرفة أو كانت مغلقة
+                joinTimeout = setTimeout(() => {
+                    if (!conn || !conn.open) {
+                        if (joinBtn) joinBtn.disabled = false;
+                        onlineStatus.textContent = '⚠️ تأخر الاتصال. تأكد أن صديقك ما زال فاتحاً للغرفة واضغط انضمام مجدداً.';
+                    }
+                }, 10000);
+            });
+
+            peer.on('error', () => {
+                clearJoinTimeout();
+                if (joinBtn) joinBtn.disabled = false;
+                onlineStatus.textContent = '⚠️ تعذر العثور على الغرفة. تحقق من الكود.';
+            });
         }
 
         function setupConnection() {
             conn.on('open', () => {
+                clearJoinTimeout();
+                const joinBtn = document.getElementById('btnJoinRoom');
+                if (joinBtn) joinBtn.disabled = false;
                 const myName = document.getElementById('inputNameX').value.trim() || 'اللاعب';
                 if (myOnlineSymbol === 'O') conn.send({ type: 'joinInfo', name: myName });
             });
@@ -1196,6 +1240,7 @@
 
             conn.on('close', () => {
                 clearTurnTimers();
+                clearJoinTimeout();
                 if (!gameScreen.classList.contains('hidden')) {
                     statusText.textContent = '🔌 انقطع اتصال اللاعب الآخر.';
                     gameActive = false;
@@ -1477,12 +1522,15 @@
 
         function returnToSetup() {
             clearTurnTimers();
+            clearJoinTimeout();
             stopFireworks();
             if (infoInterval) { clearInterval(infoInterval); infoInterval = null; }
             summaryModal.classList.add('hidden');
             if (peer) { try { peer.destroy(); } catch(e){} peer = null; }
             document.getElementById('btnCreateRoom').classList.remove('hidden');
             document.getElementById('btnCreateRoom').disabled = false;
+            const joinBtn = document.getElementById('btnJoinRoom');
+            if (joinBtn) joinBtn.disabled = false;
             document.getElementById('hostWaitingArea').classList.add('hidden');
             onlineStatus.textContent = '';
             gameScreen.classList.add('hidden');
