@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>لعبة EiZ</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;900&display=swap" rel="stylesheet">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; }
@@ -58,7 +59,7 @@
         }
 
         h1 {
-            font-size: 1.35rem;
+            font-size: 1.32rem;
             font-weight: 900;
             margin-bottom: 4px;
             line-height: 1.2;
@@ -204,40 +205,63 @@
             flex-direction: column;
             flex: 1;
             min-height: 0;
-            gap: 5px;
+            gap: 4px;
         }
 
         .top-meta-row {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: 5px;
+            flex-wrap: wrap;
             flex-shrink: 0;
         }
 
         .online-badge {
-            font-size: 0.7rem;
-            padding: 2px 8px;
+            font-size: 0.66rem;
+            padding: 2px 7px;
             border-radius: 12px;
             background: rgba(46, 213, 115, 0.15);
             color: #2ed573;
             border: 1px solid rgba(46, 213, 115, 0.3);
         }
 
-        .sound-toggle {
+        .mini-toggle {
             background: rgba(255, 255, 255, 0.08);
             border: 1px solid rgba(255, 255, 255, 0.15);
             color: #fff;
             border-radius: 12px;
-            padding: 2px 8px;
-            font-size: 0.7rem;
+            padding: 2px 7px;
+            font-size: 0.66rem;
             font-family: inherit;
             cursor: pointer;
+        }
+        .mini-toggle.off {
+            opacity: 0.55;
+            border-color: rgba(255, 77, 79, 0.35);
+        }
+
+        /* شريط المعلومات الإسلامية والعامة */
+        .info-ticker {
+            background: rgba(255, 209, 102, 0.08);
+            border: 1px solid rgba(255, 209, 102, 0.22);
+            border-radius: 9px;
+            padding: 4px 8px;
+            font-size: 0.7rem;
+            line-height: 1.35;
+            color: #ffeaa7;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: opacity 0.25s;
+        }
+        .info-ticker b {
+            color: #00e5ff;
+            font-weight: 700;
         }
 
         .scoreboard {
             display: grid;
-            grid-template-columns: 1fr 0.65fr 1fr;
+            grid-template-columns: 1fr 0.62fr 1fr;
             gap: 5px;
             flex-shrink: 0;
         }
@@ -246,23 +270,23 @@
             background: rgba(255, 255, 255, 0.04);
             border: 1px solid rgba(255, 255, 255, 0.07);
             border-radius: 10px;
-            padding: 4px 3px;
+            padding: 3px 3px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
         }
 
-        .score-box .label { font-size: 0.65rem; color: #d6dbeb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-        .score-box .val { font-size: 1rem; font-weight: 900; line-height: 1.1; }
+        .score-box .label { font-size: 0.63rem; color: #d6dbeb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+        .score-box .val { font-size: 0.98rem; font-weight: 900; line-height: 1.1; }
         .score-x .val { color: #00e5ff; }
         .score-draw .val { color: #ffd166; }
         .score-o .val { color: #ff4da6; }
 
         #status {
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             font-weight: 700;
-            min-height: 20px;
+            min-height: 19px;
             color: #f8f9fa;
             flex-shrink: 0;
             transition: color 0.2s;
@@ -271,6 +295,25 @@
         #status.delay-alert {
             color: #ff4d4f;
             animation: pulseAlert 0.6s ease infinite alternate;
+        }
+
+        /* شريط العدّاد البصري لـ 5 ثوانٍ */
+        .turn-progress-track {
+            width: 100%;
+            max-width: 230px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin: 0 auto 2px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .turn-progress-bar {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #00e5ff, #00b894);
+            border-radius: 10px;
+            transition: width 0.2s linear, background 0.3s;
         }
 
         @keyframes pulseAlert {
@@ -288,24 +331,26 @@
         .board {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
+            gap: 5px;
             width: 100%;
-            max-width: 235px;
+            max-width: 215px;
         }
 
         .cell {
             aspect-ratio: 1 / 1;
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
+            border-radius: 11px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.95rem;
+            font-size: 1.85rem;
             font-weight: 900;
             cursor: pointer;
             user-select: none;
+            transition: transform 0.12s, background 0.2s;
         }
+        .cell:active { transform: scale(0.93); }
 
         .cell.x { color: #00e5ff; text-shadow: 0 0 8px rgba(0, 229, 255, 0.6); }
         .cell.o { color: #ff4da6; text-shadow: 0 0 8px rgba(255, 77, 166, 0.6); }
@@ -319,11 +364,11 @@
 
         .btn {
             flex: 1;
-            padding: 6px 5px;
+            padding: 5px 5px;
             border: none;
-            border-radius: 10px;
+            border-radius: 9px;
             font-family: inherit;
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: 700;
             cursor: pointer;
         }
@@ -355,8 +400,8 @@
         .chat-box {
             background: rgba(0, 0, 0, 0.35);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 13px;
-            padding: 6px;
+            border-radius: 12px;
+            padding: 5px;
             text-align: right;
             display: flex;
             flex-direction: column;
@@ -367,7 +412,7 @@
 
         .chat-messages {
             flex: 1;
-            min-height: 50px;
+            min-height: 45px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
@@ -376,9 +421,9 @@
         }
 
         .chat-msg {
-            padding: 4px 8px;
-            border-radius: 9px;
-            font-size: 0.75rem;
+            padding: 3px 8px;
+            border-radius: 8px;
+            font-size: 0.73rem;
             max-width: 85%;
             word-wrap: break-word;
             line-height: 1.3;
@@ -410,7 +455,7 @@
             border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 8px;
             padding: 2px 6px;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             cursor: pointer;
             flex-shrink: 0;
         }
@@ -418,7 +463,7 @@
         .gift-btn {
             background: rgba(255, 209, 102, 0.12);
             border-color: rgba(255, 209, 102, 0.35);
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             color: #ffd166;
             font-family: inherit;
             font-weight: 700;
@@ -432,34 +477,34 @@
 
         .chat-input-row input {
             flex: 1;
-            padding: 5px 8px;
+            padding: 4px 8px;
             border-radius: 8px;
             border: 1px solid rgba(255, 255, 255, 0.15);
             background: rgba(0, 0, 0, 0.4);
             color: #fff;
             font-family: inherit;
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             outline: none;
         }
 
         .chat-input-row button {
-            padding: 5px 12px;
+            padding: 4px 11px;
             border: none;
             border-radius: 8px;
             background: linear-gradient(135deg, #00e5ff, #00b894);
             color: #081c1a;
             font-family: inherit;
             font-weight: 900;
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             cursor: pointer;
         }
 
         /* حقوق النشر أسفل الشاشة */
         .app-footer {
-            margin-top: 5px;
-            padding-top: 4px;
+            margin-top: 4px;
+            padding-top: 3px;
             border-top: 1px solid rgba(255, 255, 255, 0.08);
-            font-size: 0.68rem;
+            font-size: 0.66rem;
             color: rgba(184, 193, 236, 0.85);
             letter-spacing: 0.3px;
             flex-shrink: 0;
@@ -558,7 +603,7 @@
                     <div class="avatar-preview">😎</div>
                     <div class="name-input-wrap">
                         <label>اسم اللاعب (X)</label>
-                        <input type="text" id="inputNameX" value="اللاعب الأول">
+                        <input type="text" id="inputNameX" value="اللاعب الأول" oninput="savePlayerName()">
                     </div>
                 </div>
 
@@ -579,11 +624,11 @@
                     <div id="createRoomArea">
                         <button class="btn btn-primary" style="width:100%;" id="btnCreateRoom" onclick="createOnlineRoom()">إنشاء غرفة جديدة 🚀</button>
                         <div id="hostWaitingArea" class="hidden">
-                            <div style="font-size:0.72rem; color:#b8c1ec; margin-top:4px;">أرسل الكود لصديقك:</div>
+                            <div style="font-size:0.72rem; color:#b8c1ec; margin-top:4px;">أرسل الدعوة لصديقك (يدخل الكود تلقائياً):</div>
                             <div class="room-code-display" id="roomCodeText">-----</div>
                             <div class="actions">
-                                <button class="btn btn-secondary" onclick="copyRoomCode()">📋 نسخ</button>
-                                <button class="btn btn-telegram" onclick="shareOnTelegram()">📤 تيليجرام</button>
+                                <button class="btn btn-secondary" onclick="copyRoomCode()">📋 نسخ الكود</button>
+                                <button class="btn btn-telegram" onclick="shareOnTelegram()">📤 دعوة ومشاركة</button>
                             </div>
                         </div>
                     </div>
@@ -604,8 +649,12 @@
             <div id="gameScreen" class="hidden">
                 <div class="top-meta-row">
                     <div id="onlineGameBadge" class="online-badge hidden">🟢 أونلاين</div>
-                    <button class="sound-toggle" id="soundToggleBtn" onclick="toggleSound()">🔊 الصوت: يعمل</button>
+                    <button class="mini-toggle" id="soundToggleBtn" onclick="toggleSound()">🔊 الصوت</button>
+                    <button class="mini-toggle" id="infoToggleBtn" onclick="toggleInfoTicker()">📖 المعلومات</button>
                 </div>
+
+                <!-- شريط المعلومات الدينية الإسلامية والعامة -->
+                <div class="info-ticker" id="infoTicker" onclick="nextInfoTip()" title="اضغط للتغيير"></div>
 
                 <div class="scoreboard">
                     <div class="score-box score-x">
@@ -623,6 +672,9 @@
                 </div>
 
                 <div id="status">دور: X</div>
+                <div class="turn-progress-track">
+                    <div class="turn-progress-bar" id="turnProgressBar"></div>
+                </div>
 
                 <div class="board-wrap">
                     <div class="board" id="board">
@@ -707,6 +759,11 @@
     <script>
         const GAME_LINK = 'https://t.me/EiZ_game_bot/EiZgame';
         const PEER_PREFIX = 'eiz-xo-room-';
+        const tg = window.Telegram?.WebApp;
+
+        if (tg) {
+            try { tg.ready(); tg.expand(); } catch (e) {}
+        }
 
         const cells = document.querySelectorAll('.cell');
         const statusText = document.getElementById('status');
@@ -719,10 +776,14 @@
         const chatMessages = document.getElementById('chatMessages');
         const toggleChatBtn = document.getElementById('toggleChatBtn');
         const unreadBadge = document.getElementById('unreadBadge');
+        const infoTicker = document.getElementById('infoTicker');
+        const infoToggleBtn = document.getElementById('infoToggleBtn');
+        const turnProgressBar = document.getElementById('turnProgressBar');
 
         let mode = 'cpu';
         let starterPreference = 'X';
         let currentPlayer = 'X';
+        let roundStarter = 'X';
         let board = ['', '', '', '', '', '', '', '', ''];
         let gameActive = true;
         let isCpuThinking = false;
@@ -735,7 +796,72 @@
         let myOnlineSymbol = null;
         let currentRoomCode = '';
 
-        // ====== نظام المفرقعات النارية (Fireworks Canvas) ======
+        // ====== بنك المعلومات الدينية الإسلامية والعامة ======
+        const infoTips = [
+            { tag: 'معلومة إسلامية', text: 'قال ﷺ: «كلمتان خفيفتان على اللسان ثقيلتان في الميزان: سبحان الله وبحمده، سبحان الله العظيم».' },
+            { tag: 'معلومة إسلامية', text: 'أطول سورة في القرآن الكريم هي سورة البقرة، وأقصر سورة هي سورة الكوثر.' },
+            { tag: 'معلومة عامة', text: 'الأخطبوط يمتلك ثلاثة قلوب، ولون دمه أزرق بسبب احتوائه على النحاس.' },
+            { tag: 'معلومة إسلامية', text: 'عدد الأنبياء والرسل الذين ذُكرت أسماؤهم في القرآن الكريم هو 25 نبياً ورسولاً.' },
+            { tag: 'معلومة عامة', text: 'يستغرق ضوء الشمس نحو 8 دقائق و20 ثانية للوصول إلى كوكب الأرض.' },
+            { tag: 'معلومة إسلامية', text: 'الصلاة على النبي ﷺ يوم الجمعة وفي كل وقت ترفع الدرجات وتكفّر السيئات.' },
+            { tag: 'معلومة عامة', text: 'العسل الطبيعي هو الطعام الوحيد الذي لا يفسد أبداً مهما طال زمنه إذا حُفظ جيداً.' },
+            { tag: 'معلومة إسلامية', text: 'السورة التي تعدل ثلث القرآن في الأجر هي سورة الإخلاص.' },
+            { tag: 'معلومة عامة', text: 'يتجدد جلد الإنسان بالكامل تقريباً كل 28 إلى 30 يوماً.' },
+            { tag: 'معلومة إسلامية', text: 'قال ﷺ: «تبسمك في وجه أخيك لك صدقة».' }
+        ];
+
+        let infoEnabled = localStorage.getItem('eiz_info_enabled') !== 'false';
+        let currentInfoIndex = Math.floor(Math.random() * infoTips.length);
+        let infoInterval = null;
+
+        function renderInfoTip() {
+            if (!infoEnabled) {
+                infoTicker.classList.add('hidden');
+                infoToggleBtn.textContent = '📖 المعلومات: إيقاف';
+                infoToggleBtn.classList.add('off');
+                return;
+            }
+            const item = infoTips[currentInfoIndex];
+            infoTicker.classList.remove('hidden');
+            infoToggleBtn.textContent = '📖 المعلومات: يعمل';
+            infoToggleBtn.classList.remove('off');
+            infoTicker.innerHTML = `<b>${item.tag}:</b> ${item.text}`;
+        }
+
+        function nextInfoTip() {
+            currentInfoIndex = (currentInfoIndex + 1) % infoTips.length;
+            renderInfoTip();
+        }
+
+        function toggleInfoTicker() {
+            infoEnabled = !infoEnabled;
+            localStorage.setItem('eiz_info_enabled', String(infoEnabled));
+            renderInfoTip();
+        }
+
+        function startInfoRotation() {
+            if (infoInterval) clearInterval(infoInterval);
+            renderInfoTip();
+            infoInterval = setInterval(() => {
+                if (infoEnabled && !gameScreen.classList.contains('hidden')) nextInfoTip();
+            }, 15000);
+        }
+
+        // ====== حفظ الاسم تلقائياً ======
+        function savePlayerName() {
+            const val = document.getElementById('inputNameX').value.trim();
+            if (val) localStorage.setItem('eiz_player_name', val);
+        }
+
+        function loadSavedPlayerName() {
+            const saved = localStorage.getItem('eiz_player_name');
+            if (saved) document.getElementById('inputNameX').value = saved;
+            else if (tg?.initDataUnsafe?.user?.first_name) {
+                document.getElementById('inputNameX').value = tg.initDataUnsafe.user.first_name;
+            }
+        }
+
+        // ====== المفرقعات النارية ======
         const fwCanvas = document.getElementById('fireworksCanvas');
         const fwCtx = fwCanvas.getContext('2d');
         let fwParticles = [];
@@ -751,9 +877,8 @@
 
         function createFireworkBurst(x, y) {
             const colors = ['#00e5ff', '#ff2a85', '#ffd166', '#2ed573', '#a29bfe', '#ffffff'];
-            const count = 42;
-            for (let i = 0; i < count; i++) {
-                const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.25);
+            for (let i = 0; i < 42; i++) {
+                const angle = (Math.PI * 2 * i) / 42 + (Math.random() * 0.25);
                 const speed = 2.2 + Math.random() * 4.2;
                 fwParticles.push({
                     x, y,
@@ -770,13 +895,11 @@
         function animateFireworks() {
             fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
             fwParticles = fwParticles.filter(p => p.alpha > 0.02);
-
             for (const p of fwParticles) {
                 p.x += p.vx;
                 p.y += p.vy;
                 p.vy += 0.06;
                 p.alpha -= p.decay;
-
                 fwCtx.globalAlpha = Math.max(0, p.alpha);
                 fwCtx.fillStyle = p.color;
                 fwCtx.beginPath();
@@ -784,30 +907,22 @@
                 fwCtx.fill();
             }
             fwCtx.globalAlpha = 1;
-
-            if (fwParticles.length > 0) {
-                fwAnimationId = requestAnimationFrame(animateFireworks);
-            } else {
-                fwAnimationId = null;
-            }
+            fwAnimationId = fwParticles.length > 0 ? requestAnimationFrame(animateFireworks) : null;
         }
 
         function launchFireworks() {
             stopFireworks();
             resizeFwCanvas();
-            const bursts = [
+            [
                 { x: fwCanvas.width * 0.25, y: fwCanvas.height * 0.3, d: 0 },
                 { x: fwCanvas.width * 0.75, y: fwCanvas.height * 0.28, d: 220 },
                 { x: fwCanvas.width * 0.5, y: fwCanvas.height * 0.22, d: 450 },
                 { x: fwCanvas.width * 0.35, y: fwCanvas.height * 0.42, d: 750 },
                 { x: fwCanvas.width * 0.68, y: fwCanvas.height * 0.38, d: 1000 }
-            ];
-            bursts.forEach(b => {
-                setTimeout(() => {
-                    createFireworkBurst(b.x, b.y);
-                    if (!fwAnimationId) animateFireworks();
-                }, b.d);
-            });
+            ].forEach(b => setTimeout(() => {
+                createFireworkBurst(b.x, b.y);
+                if (!fwAnimationId) animateFireworks();
+            }, b.d));
             fwStopTimeout = setTimeout(stopFireworks, 3600);
         }
 
@@ -818,7 +933,7 @@
             fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
         }
 
-        // ====== نظام الأصوات المدمج (Web Audio API) ======
+        // ====== نظام الأصوات ======
         let audioCtx = null;
         let soundEnabled = true;
 
@@ -830,7 +945,9 @@
 
         function toggleSound() {
             soundEnabled = !soundEnabled;
-            document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊 الصوت: يعمل' : '🔇 الصوت: صامت';
+            const btn = document.getElementById('soundToggleBtn');
+            btn.textContent = soundEnabled ? '🔊 الصوت' : '🔇 صامت';
+            btn.classList.toggle('off', !soundEnabled);
         }
 
         function playTone(freq, duration, type = 'sine', delay = 0, vol = 0.14) {
@@ -850,7 +967,12 @@
             } catch (e) {}
         }
 
+        function haptic(type = 'light') {
+            try { tg?.HapticFeedback?.impactOccurred(type); } catch (e) {}
+        }
+
         function playMoveSound(player) {
+            haptic('light');
             if (player === 'X') playTone(520, 0.11, 'triangle', 0, 0.15);
             else playTone(400, 0.12, 'sine', 0, 0.15);
         }
@@ -861,6 +983,7 @@
         }
 
         function playGiftSound() {
+            haptic('medium');
             playTone(523, 0.12, 'triangle', 0, 0.14);
             playTone(659, 0.12, 'triangle', 0.1, 0.14);
             playTone(784, 0.14, 'triangle', 0.2, 0.14);
@@ -868,7 +991,7 @@
         }
 
         function playVictorySound() {
-            // نغمة انتصار وفرحة
+            haptic('heavy');
             playTone(523, 0.14, 'triangle', 0.00, 0.16);
             playTone(659, 0.14, 'triangle', 0.12, 0.16);
             playTone(784, 0.14, 'triangle', 0.24, 0.16);
@@ -878,7 +1001,6 @@
         }
 
         function playLoseSound() {
-            // نغمة خفيفة مشجعة عند الخسارة
             playTone(392, 0.18, 'sine', 0.00, 0.13);
             playTone(349, 0.18, 'sine', 0.18, 0.13);
             playTone(330, 0.35, 'sine', 0.36, 0.12);
@@ -889,19 +1011,33 @@
             playTone(240, 0.18, 'square', 0.16, 0.07);
         }
 
-        // ====== مؤقت التنبيه عند التأخير عن 5 ثوانٍ ======
+        // ====== مؤقت التنبيه + الشريط البصري لـ 5 ثوانٍ ======
         let turnTimer = null;
         let delayRepeatTimer = null;
+        let progressInterval = null;
+        let turnStartTime = 0;
 
         function clearTurnTimers() {
             if (turnTimer) { clearTimeout(turnTimer); turnTimer = null; }
             if (delayRepeatTimer) { clearInterval(delayRepeatTimer); delayRepeatTimer = null; }
+            if (progressInterval) { clearInterval(progressInterval); progressInterval = null; }
             statusText.classList.remove('delay-alert');
+            turnProgressBar.style.width = '100%';
+            turnProgressBar.style.background = 'linear-gradient(90deg, #00e5ff, #00b894)';
         }
 
         function startTurnTimer() {
             clearTurnTimers();
             if (!gameActive) return;
+            turnStartTime = Date.now();
+
+            progressInterval = setInterval(() => {
+                const elapsed = Date.now() - turnStartTime;
+                const pct = Math.max(0, 100 - (elapsed / 5000) * 100);
+                turnProgressBar.style.width = pct + '%';
+                if (pct < 35) turnProgressBar.style.background = '#ff4d4f';
+                else if (pct < 65) turnProgressBar.style.background = '#ffd166';
+            }, 150);
 
             turnTimer = setTimeout(() => {
                 if (!gameActive) return;
@@ -969,6 +1105,16 @@
             return code;
         }
 
+        const PEER_CONFIG = {
+            config: {
+                iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    { urls: 'stun:stun1.l.google.com:19302' },
+                    { urls: 'stun:global.stun.twilio.com:3478' }
+                ]
+            }
+        };
+
         function createOnlineRoom() {
             if (peer) { try { peer.destroy(); } catch(e){} }
             currentRoomCode = generateRoomCode();
@@ -976,15 +1122,13 @@
             onlineStatus.textContent = '⏳ جاري إنشاء الغرفة...';
             document.getElementById('btnCreateRoom').disabled = true;
 
-            peer = new Peer(PEER_PREFIX + currentRoomCode, {
-                config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }
-            });
+            peer = new Peer(PEER_PREFIX + currentRoomCode, PEER_CONFIG);
 
             peer.on('open', () => {
                 document.getElementById('btnCreateRoom').classList.add('hidden');
                 document.getElementById('hostWaitingArea').classList.remove('hidden');
                 document.getElementById('roomCodeText').textContent = currentRoomCode;
-                onlineStatus.textContent = '⏳ بانتظار انضمام صديقك بالكود...';
+                onlineStatus.textContent = '⏳ بانتظار انضمام صديقك...';
             });
 
             peer.on('connection', (incomingConn) => { conn = incomingConn; setupConnection(); });
@@ -1000,9 +1144,9 @@
             if (peer) { try { peer.destroy(); } catch(e){} }
             currentRoomCode = code;
             myOnlineSymbol = 'O';
-            onlineStatus.textContent = '⏳ جاري الاتصال باللعبة...';
+            onlineStatus.textContent = '⏳ جاري الاتصال بالغرفة...';
 
-            peer = new Peer({ config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] } });
+            peer = new Peer(PEER_CONFIG);
             peer.on('open', () => { conn = peer.connect(PEER_PREFIX + code, { reliable: true }); setupConnection(); });
             peer.on('error', () => { onlineStatus.textContent = '⚠️ تعذر العثور على الغرفة. تحقق من الكود.'; });
         }
@@ -1060,7 +1204,7 @@
             document.getElementById('labelX').textContent = `${playerNames.X} (X)`;
             document.getElementById('labelO').textContent = `${playerNames.O} (O)`;
             document.getElementById('onlineGameBadge').classList.remove('hidden');
-            document.getElementById('onlineGameBadge').textContent = `🟢 أونلاين • ${currentRoomCode}`;
+            document.getElementById('onlineGameBadge').textContent = `🟢 ${currentRoomCode}`;
 
             toggleChatBtn.classList.remove('hidden');
             chatBox.classList.remove('hidden');
@@ -1072,6 +1216,7 @@
             updateScoreUI();
             setupScreen.classList.add('hidden');
             gameScreen.classList.remove('hidden');
+            startInfoRotation();
             resetRound(firstPlayer);
         }
 
@@ -1093,7 +1238,6 @@
             const input = document.getElementById('chatInput');
             const text = input.value.trim();
             if (!text || !conn || !conn.open) return;
-
             const myName = playerNames[myOnlineSymbol] || 'أنا';
             conn.send({ type: 'chat', sender: myName, text });
             playChatSound();
@@ -1124,7 +1268,6 @@
             div.textContent = side === 'me' ? text : `${sender}: ${text}`;
             chatMessages.appendChild(div);
             chatMessages.scrollTop = chatMessages.scrollHeight;
-
             if (side === 'them' && chatBox.classList.contains('hidden')) {
                 unreadCount++;
                 updateUnreadBadge();
@@ -1137,7 +1280,6 @@
             div.textContent = isMe ? `🎁 أرسلت ${icon} (${label})` : `🎁 ${sender} أرسل لك ${icon} (${label})`;
             chatMessages.appendChild(div);
             chatMessages.scrollTop = chatMessages.scrollHeight;
-
             if (!isMe && chatBox.classList.contains('hidden')) {
                 unreadCount++;
                 updateUnreadBadge();
@@ -1160,9 +1302,24 @@
             });
         }
 
+        // ====== إرسال الدعوة عبر جميع تطبيقات التواصل الاجتماعي ======
         function shareOnTelegram() {
-            const text = `تعال نلعب EiZ (X-O) أونلاين!\nافتح اللعبة واختر (أونلاين ← انضمام) ثم اكتب الكود:\n${currentRoomCode}`;
-            window.open(`https://t.me/share/url?url=${encodeURIComponent(GAME_LINK)}&text=${encodeURIComponent(text)}`, '_blank');
+            // رابط مباشر يعمل في المتصفح والتطبيق مع تعبئة الكود تلقائياً
+            const webInviteUrl = `https://hazemsajda.github.io/eiz-game/?room=${encodeURIComponent(currentRoomCode)}`;
+            const tgInviteUrl = `${GAME_LINK}?startapp=${encodeURIComponent(currentRoomCode)}`;
+            const text = `🎮 تعال نلعب لعبة EiZ (X-O) أونلاين!\nاضغط على الرابط للدخول المباشر للغرفة تلقائياً (كود: ${currentRoomCode})`;
+
+            // إذا كان على جوال ويدعم قائمة المشاركة (واتساب، تيليجرام، فيسبوك...)
+            if (navigator.share) {
+                navigator.share({
+                    title: 'لعبة EiZ',
+                    text: text,
+                    url: webInviteUrl
+                }).catch(() => {});
+            } else {
+                // بديل للكمبيوتر أو المتصفحات التي لا تدعم المشاركة الأصلية
+                window.open(`https://t.me/share/url?url=${encodeURIComponent(tgInviteUrl)}&text=${encodeURIComponent(text)}`, '_blank');
+            }
         }
 
         function startGame() {
@@ -1179,6 +1336,7 @@
             updateScoreUI();
             setupScreen.classList.add('hidden');
             gameScreen.classList.remove('hidden');
+            startInfoRotation();
             resetRound(starterPreference === 'random' ? (Math.random() < 0.5 ? 'X' : 'O') : starterPreference);
         }
 
@@ -1295,7 +1453,7 @@
         function handleRestartClick() {
             roundModal.classList.add('hidden');
             stopFireworks();
-            const nextStarter = currentPlayer === 'X' ? 'O' : 'X';
+            const nextStarter = roundStarter === 'X' ? 'O' : 'X';
             if (mode === 'online' && conn && conn.open) conn.send({ type: 'restart', starter: nextStarter });
             resetRound(nextStarter);
         }
@@ -1320,6 +1478,7 @@
         function returnToSetup() {
             clearTurnTimers();
             stopFireworks();
+            if (infoInterval) { clearInterval(infoInterval); infoInterval = null; }
             summaryModal.classList.add('hidden');
             if (peer) { try { peer.destroy(); } catch(e){} peer = null; }
             document.getElementById('btnCreateRoom').classList.remove('hidden');
@@ -1359,11 +1518,34 @@
             board = ['', '', '', '', '', '', '', '', ''];
             gameActive = true;
             isCpuThinking = false;
+            roundStarter = forcedStarter;
             currentPlayer = forcedStarter;
             cells.forEach(cell => { cell.textContent = ''; cell.className = 'cell'; });
             updateTurnStatus();
             startTurnTimer();
         }
+
+        // ====== قراءة كود الدعوة تلقائياً عند الفتح من رابط تيليجرام أو المتصفح ======
+        function checkAutoJoinCode() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const autoCode = (
+                tg?.initDataUnsafe?.start_param ||
+                urlParams.get('tgWebAppStartParam') ||
+                urlParams.get('room') ||
+                ''
+            ).trim().toUpperCase();
+
+            if (autoCode && autoCode.length >= 4) {
+                selectSetupMode('online');
+                switchOnlineTab('join');
+                document.getElementById('joinCodeInput').value = autoCode;
+                onlineStatus.textContent = `✨ تم تعبئة كود الدعوة (${autoCode}) تلقائياً، جاري الاتصال...`;
+                setTimeout(() => { joinOnlineRoom(); }, 450);
+            }
+        }
+
+        loadSavedPlayerName();
+        checkAutoJoinCode();
     </script>
 </body>
 </html>
