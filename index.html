@@ -22,6 +22,15 @@
             padding: 6px;
         }
 
+        #fireworksCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 150;
+        }
+
         .rgb-frame {
             position: relative;
             width: 100%;
@@ -33,6 +42,7 @@
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
             display: flex;
             flex-direction: column;
+            z-index: 1;
         }
 
         .container {
@@ -40,7 +50,7 @@
             height: 100%;
             background: rgba(18, 19, 36, 0.96);
             border-radius: 20px;
-            padding: 10px 10px 8px;
+            padding: 10px 10px 6px;
             text-align: center;
             display: flex;
             flex-direction: column;
@@ -54,6 +64,7 @@
             line-height: 1.2;
             background: linear-gradient(90deg, #00e5ff, #ffffff, #ff4da6);
             -webkit-background-clip: text;
+            background-clip: text;
             -webkit-text-fill-color: transparent;
             flex-shrink: 0;
         }
@@ -64,6 +75,7 @@
         #setupScreen {
             overflow-y: auto;
             padding-bottom: 4px;
+            flex: 1;
         }
 
         .section-label {
@@ -186,7 +198,7 @@
 
         .online-status { font-size: 0.78rem; color: #a8b2d1; margin-top: 4px; min-height: 16px; }
 
-        /* ====== شاشة اللعبة (مضغوطة لتناسب الشاشة كاملة بدون سكرول) ====== */
+        /* ====== شاشة اللعبة ====== */
         #gameScreen {
             display: flex;
             flex-direction: column;
@@ -278,7 +290,7 @@
             grid-template-columns: repeat(3, 1fr);
             gap: 6px;
             width: 100%;
-            max-width: 245px;
+            max-width: 235px;
         }
 
         .cell {
@@ -289,7 +301,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 2rem;
+            font-size: 1.95rem;
             font-weight: 900;
             cursor: pointer;
             user-select: none;
@@ -339,7 +351,7 @@
             border: 2px solid #121324;
         }
 
-        /* ====== صندوق الدردشة المدمج داخل الشاشة ====== */
+        /* ====== صندوق الدردشة المدمج ====== */
         .chat-box {
             background: rgba(0, 0, 0, 0.35);
             border: 1px solid rgba(255, 255, 255, 0.1);
@@ -355,7 +367,7 @@
 
         .chat-messages {
             flex: 1;
-            min-height: 55px;
+            min-height: 50px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
@@ -442,6 +454,21 @@
             cursor: pointer;
         }
 
+        /* حقوق النشر أسفل الشاشة */
+        .app-footer {
+            margin-top: 5px;
+            padding-top: 4px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.68rem;
+            color: rgba(184, 193, 236, 0.85);
+            letter-spacing: 0.3px;
+            flex-shrink: 0;
+        }
+        .app-footer span {
+            color: #00e5ff;
+            font-weight: 900;
+        }
+
         /* تأثير الهدية */
         .gift-toast {
             position: fixed;
@@ -477,27 +504,33 @@
         .modal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(6, 7, 18, 0.75);
-            backdrop-filter: blur(5px);
+            background: rgba(6, 7, 18, 0.72);
+            backdrop-filter: blur(4px);
             display: flex;
             align-items: center;
             justify-content: center;
-            z-index: 100;
+            z-index: 160;
             padding: 12px;
         }
 
         .modal-card {
             width: 100%;
-            max-width: 290px;
-            background: rgba(24, 25, 48, 0.98);
-            border: 1px solid rgba(255, 255, 255, 0.15);
+            max-width: 295px;
+            background: rgba(24, 25, 48, 0.96);
+            border: 1px solid rgba(255, 255, 255, 0.18);
             border-radius: 18px;
             padding: 18px;
             text-align: center;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
         }
+
+        .modal-card h2.win-title { color: #ffd166; font-size: 1.35rem; }
+        .modal-card h2.lose-title { color: #ff6b81; font-size: 1.25rem; }
     </style>
 </head>
 <body>
+
+    <canvas id="fireworksCanvas"></canvas>
 
     <div class="rgb-frame">
         <div class="container">
@@ -614,7 +647,7 @@
                     <button class="btn btn-secondary" onclick="handleEndClick()">إنهاء</button>
                 </div>
 
-                <!-- الدردشة ظاهرة ومتناسقة داخل نفس الشاشة -->
+                <!-- الدردشة -->
                 <div class="chat-box hidden" id="chatBox">
                     <div class="chat-messages" id="chatMessages"></div>
 
@@ -642,6 +675,11 @@
                     </div>
                 </div>
             </div>
+
+            <!-- حقوق النشر أسفل شاشة اللعبة -->
+            <div class="app-footer">
+                © جميع الحقوق محفوظة • تصميم وتطوير <span>H.Elazony</span>
+            </div>
         </div>
     </div>
 
@@ -650,7 +688,7 @@
     <div class="modal-overlay hidden" id="roundModal">
         <div class="modal-card">
             <h2 id="modalTitle">انتهت الجولة!</h2>
-            <p id="modalDesc" style="margin: 8px 0 12px; color:#b8c1ec; font-size:0.88rem;"></p>
+            <p id="modalDesc" style="margin: 8px 0 14px; color:#d6dbeb; font-size:0.9rem;"></p>
             <div class="actions">
                 <button class="btn btn-primary" onclick="handleRestartClick()">جولة جديدة</button>
                 <button class="btn btn-danger" onclick="handleEndClick()">إنهاء</button>
@@ -661,7 +699,7 @@
     <div class="modal-overlay hidden" id="summaryModal">
         <div class="modal-card">
             <h2>النتيجة النهائية</h2>
-            <p id="summaryText" style="margin: 8px 0 12px; color:#b8c1ec; font-size:0.9rem;"></p>
+            <p id="summaryText" style="margin: 8px 0 14px; color:#d6dbeb; font-size:0.9rem;"></p>
             <button class="btn btn-primary" style="width:100%;" onclick="returnToSetup()">العودة للبداية</button>
         </div>
     </div>
@@ -697,6 +735,89 @@
         let myOnlineSymbol = null;
         let currentRoomCode = '';
 
+        // ====== نظام المفرقعات النارية (Fireworks Canvas) ======
+        const fwCanvas = document.getElementById('fireworksCanvas');
+        const fwCtx = fwCanvas.getContext('2d');
+        let fwParticles = [];
+        let fwAnimationId = null;
+        let fwStopTimeout = null;
+
+        function resizeFwCanvas() {
+            fwCanvas.width = window.innerWidth;
+            fwCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeFwCanvas);
+        resizeFwCanvas();
+
+        function createFireworkBurst(x, y) {
+            const colors = ['#00e5ff', '#ff2a85', '#ffd166', '#2ed573', '#a29bfe', '#ffffff'];
+            const count = 42;
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.25);
+                const speed = 2.2 + Math.random() * 4.2;
+                fwParticles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    alpha: 1,
+                    decay: 0.012 + Math.random() * 0.012,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    size: 2.5 + Math.random() * 2.5
+                });
+            }
+        }
+
+        function animateFireworks() {
+            fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+            fwParticles = fwParticles.filter(p => p.alpha > 0.02);
+
+            for (const p of fwParticles) {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.06;
+                p.alpha -= p.decay;
+
+                fwCtx.globalAlpha = Math.max(0, p.alpha);
+                fwCtx.fillStyle = p.color;
+                fwCtx.beginPath();
+                fwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                fwCtx.fill();
+            }
+            fwCtx.globalAlpha = 1;
+
+            if (fwParticles.length > 0) {
+                fwAnimationId = requestAnimationFrame(animateFireworks);
+            } else {
+                fwAnimationId = null;
+            }
+        }
+
+        function launchFireworks() {
+            stopFireworks();
+            resizeFwCanvas();
+            const bursts = [
+                { x: fwCanvas.width * 0.25, y: fwCanvas.height * 0.3, d: 0 },
+                { x: fwCanvas.width * 0.75, y: fwCanvas.height * 0.28, d: 220 },
+                { x: fwCanvas.width * 0.5, y: fwCanvas.height * 0.22, d: 450 },
+                { x: fwCanvas.width * 0.35, y: fwCanvas.height * 0.42, d: 750 },
+                { x: fwCanvas.width * 0.68, y: fwCanvas.height * 0.38, d: 1000 }
+            ];
+            bursts.forEach(b => {
+                setTimeout(() => {
+                    createFireworkBurst(b.x, b.y);
+                    if (!fwAnimationId) animateFireworks();
+                }, b.d);
+            });
+            fwStopTimeout = setTimeout(stopFireworks, 3600);
+        }
+
+        function stopFireworks() {
+            if (fwStopTimeout) { clearTimeout(fwStopTimeout); fwStopTimeout = null; }
+            if (fwAnimationId) { cancelAnimationFrame(fwAnimationId); fwAnimationId = null; }
+            fwParticles = [];
+            fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+        }
+
         // ====== نظام الأصوات المدمج (Web Audio API) ======
         let audioCtx = null;
         let soundEnabled = true;
@@ -730,27 +851,40 @@
         }
 
         function playMoveSound(player) {
-            // صوت مختلف قليلاً لـ X و O عند تعبئة الخانة
             if (player === 'X') playTone(520, 0.11, 'triangle', 0, 0.15);
             else playTone(400, 0.12, 'sine', 0, 0.15);
         }
 
         function playChatSound() {
-            // صوت رسالة/إيموشن: نغمتان لطيفان متتاليتان
             playTone(760, 0.08, 'sine', 0, 0.12);
             playTone(1040, 0.12, 'sine', 0.07, 0.12);
         }
 
         function playGiftSound() {
-            // صوت هدية: نغمة احتفالية تصاعدية
             playTone(523, 0.12, 'triangle', 0, 0.14);
             playTone(659, 0.12, 'triangle', 0.1, 0.14);
             playTone(784, 0.14, 'triangle', 0.2, 0.14);
             playTone(1046, 0.28, 'sine', 0.3, 0.16);
         }
 
+        function playVictorySound() {
+            // نغمة انتصار وفرحة
+            playTone(523, 0.14, 'triangle', 0.00, 0.16);
+            playTone(659, 0.14, 'triangle', 0.12, 0.16);
+            playTone(784, 0.14, 'triangle', 0.24, 0.16);
+            playTone(1046, 0.45, 'triangle', 0.36, 0.18);
+            playTone(784, 0.12, 'sine', 0.56, 0.14);
+            playTone(1046, 0.55, 'sine', 0.68, 0.18);
+        }
+
+        function playLoseSound() {
+            // نغمة خفيفة مشجعة عند الخسارة
+            playTone(392, 0.18, 'sine', 0.00, 0.13);
+            playTone(349, 0.18, 'sine', 0.18, 0.13);
+            playTone(330, 0.35, 'sine', 0.36, 0.12);
+        }
+
         function playDelayAlertSound() {
-            // صوت تنبيه التأخير: نغمتا تنبيه واضحتان
             playTone(280, 0.14, 'square', 0, 0.07);
             playTone(240, 0.18, 'square', 0.16, 0.07);
         }
@@ -772,7 +906,6 @@
             turnTimer = setTimeout(() => {
                 if (!gameActive) return;
                 triggerDelayAlert();
-                // يتكرر التنبيه كل 5 ثوانٍ ما لم يتم اللعب
                 delayRepeatTimer = setInterval(() => {
                     if (!gameActive) { clearTurnTimers(); return; }
                     triggerDelayAlert();
@@ -903,10 +1036,12 @@
                 }
                 else if (data.type === 'restart') {
                     roundModal.classList.add('hidden');
+                    stopFireworks();
                     resetRound(data.starter);
                 }
                 else if (data.type === 'end') {
                     clearTurnTimers();
+                    stopFireworks();
                     roundModal.classList.add('hidden');
                     showEndGameSummary();
                 }
@@ -928,7 +1063,7 @@
             document.getElementById('onlineGameBadge').textContent = `🟢 أونلاين • ${currentRoomCode}`;
 
             toggleChatBtn.classList.remove('hidden');
-            chatBox.classList.remove('hidden'); // فتح الدردشة مباشرة لتظهر كلها في نفس الشاشة
+            chatBox.classList.remove('hidden');
             chatMessages.innerHTML = '';
             unreadCount = 0;
             updateUnreadBadge();
@@ -1083,7 +1218,7 @@
                 scores[player]++;
                 updateScoreUI();
                 gameActive = false;
-                setTimeout(() => openRoundModal(player), 350);
+                setTimeout(() => openRoundModal(player), 300);
                 return;
             }
 
@@ -1092,7 +1227,7 @@
                 scores.draw++;
                 updateScoreUI();
                 gameActive = false;
-                setTimeout(() => openRoundModal('draw'), 350);
+                setTimeout(() => openRoundModal('draw'), 300);
                 return;
             }
 
@@ -1113,13 +1248,53 @@
         }
 
         function openRoundModal(result) {
-            document.getElementById('modalTitle').textContent = result === 'draw' ? 'تعادل!' : `🎉 فاز ${playerNames[result]}!`;
-            document.getElementById('modalDesc').textContent = result === 'draw' ? 'انتهت الجولة بالتعادل!' : 'أداء رائع!';
+            const titleEl = document.getElementById('modalTitle');
+            const descEl = document.getElementById('modalDesc');
+            titleEl.className = '';
+
+            if (result === 'draw') {
+                titleEl.textContent = '🤝 تعادل!';
+                descEl.textContent = 'انتهت الجولة بالتعادل بين اللاعبين.';
+            } else if (mode === 'online') {
+                if (result === myOnlineSymbol) {
+                    titleEl.textContent = '🎉 فوزت يا بطل! 🏆';
+                    titleEl.classList.add('win-title');
+                    descEl.textContent = 'أداء خرافي! مبروك الفوز يا بطل.';
+                    playVictorySound();
+                    launchFireworks();
+                } else {
+                    titleEl.textContent = '💪 شد حيلك في القادم!';
+                    titleEl.classList.add('lose-title');
+                    descEl.textContent = `فاز ${playerNames[result]} هذه الجولة، تقدر تعوّضها الآن!`;
+                    playLoseSound();
+                }
+            } else if (mode === 'cpu') {
+                if (result === 'X') {
+                    titleEl.textContent = '🎉 فوزت يا بطل! 🏆';
+                    titleEl.classList.add('win-title');
+                    descEl.textContent = 'أداء رائع! تغلبت على الكمبيوتر.';
+                    playVictorySound();
+                    launchFireworks();
+                } else {
+                    titleEl.textContent = '💪 شد حيلك في القادم!';
+                    titleEl.classList.add('lose-title');
+                    descEl.textContent = 'فاز الكمبيوتر هذه المرة، جرّب جولة جديدة!';
+                    playLoseSound();
+                }
+            } else {
+                titleEl.textContent = `🎉 فوزت يا بطل (${playerNames[result]})! 🏆`;
+                titleEl.classList.add('win-title');
+                descEl.textContent = `والخاسر: شد حيلك في القادم!`;
+                playVictorySound();
+                launchFireworks();
+            }
+
             roundModal.classList.remove('hidden');
         }
 
         function handleRestartClick() {
             roundModal.classList.add('hidden');
+            stopFireworks();
             const nextStarter = currentPlayer === 'X' ? 'O' : 'X';
             if (mode === 'online' && conn && conn.open) conn.send({ type: 'restart', starter: nextStarter });
             resetRound(nextStarter);
@@ -1127,6 +1302,7 @@
 
         function handleEndClick() {
             clearTurnTimers();
+            stopFireworks();
             roundModal.classList.add('hidden');
             if (mode === 'online' && conn && conn.open) conn.send({ type: 'end' });
             showEndGameSummary();
@@ -1143,6 +1319,7 @@
 
         function returnToSetup() {
             clearTurnTimers();
+            stopFireworks();
             summaryModal.classList.add('hidden');
             if (peer) { try { peer.destroy(); } catch(e){} peer = null; }
             document.getElementById('btnCreateRoom').classList.remove('hidden');
